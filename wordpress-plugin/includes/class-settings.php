@@ -517,6 +517,33 @@ class Settings
         return file_exists('/.dockerenv');
     }
 
+    /** Newest release as WordPress last saw it (no request to GitLab while the page loads). */
+    private function render_latest_version(): void
+    {
+        if (!Updater::enabled()) {
+            echo ONDISOS_LAYOUT === 'bundled'
+                ? 'Update-Prüfung abgeschaltet (<code>ONDISOS_DISABLE_UPDATE_CHECK</code>)'
+                : 'Keine Update-Prüfung: Installation aus Git (Layout <code>' . esc_html(ONDISOS_LAYOUT) . '</code>), Aktualisierung mit <code>git pull</code>';
+            return;
+        }
+
+        $release = get_site_transient('ondisos_latest_release');
+        $release = is_array($release) ? ($release['release'] ?? null) : null;
+        if (!is_array($release)) {
+            printf('noch nicht geprüft oder GitLab nicht erreichbar · <a href="%s">Jetzt prüfen</a>', esc_url(self_admin_url('update-core.php?force-check=1')));
+            return;
+        }
+
+        $newer = Release_Info::is_newer($release['version'], ONDISOS_PLUGIN_VERSION);
+        printf(
+            '%s %s · <a href="%s" target="_blank" rel="noopener">Release-Seite</a>%s',
+            esc_html($release['version']),
+            $newer ? '⚠️ Update verfügbar' : '✅ aktuell',
+            esc_url($release['url']),
+            $newer ? ' · <a href="' . esc_url(self_admin_url('update-core.php')) . '">Zu den Aktualisierungen</a>' : ''
+        );
+    }
+
     private function render_system_info(): void
     {
         ?>
@@ -525,6 +552,10 @@ class Settings
                 <tr>
                     <th>Plugin Version</th>
                     <td><?php echo esc_html(ONDISOS_PLUGIN_VERSION); ?></td>
+                </tr>
+                <tr>
+                    <th>Neueste Version (GitLab)</th>
+                    <td><?php $this->render_latest_version(); ?></td>
                 </tr>
                 <tr>
                     <th>PHP Version</th>

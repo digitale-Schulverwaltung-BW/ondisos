@@ -6,6 +6,7 @@
  * Version: 3.2.1
  * Requires at least: 5.8
  * Requires PHP: 8.1
+ * Update URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos
  * Author: Joerg Seyfried
  * Author URI: https://hhs.karlsruhe.de
  * License: MIT

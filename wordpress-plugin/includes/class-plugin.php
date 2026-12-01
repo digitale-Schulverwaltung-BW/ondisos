@@ -52,6 +52,11 @@ class Plugin
     private Assets $assets;
 
     /**
+     * Updates from GitLab via the WordPress update mechanism (also in wp-cron, not only in the admin)
+     */
+    private Updater $updater;
+
+    /**
      * Settings handler
      */
     private Settings $settings;
@@ -165,6 +170,9 @@ class Plugin
 
         // Initialize assets handler
         $this->assets = new Assets();
+
+        // Updates from GitLab (Dashboard → Updates)
+        $this->updater = new Updater();
 
         // Initialize settings page (admin only)
         if (is_admin()) {

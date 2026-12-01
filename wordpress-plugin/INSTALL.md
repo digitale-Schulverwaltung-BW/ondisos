@@ -103,6 +103,18 @@ Checkliste:
 
 ## Aktualisieren
 
+**Ab 3.2.1 über WordPress:** Das Plugin fragt höchstens alle 12 Stunden die [Releases-Seite](https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/releases) in GitLab nach der neuesten Version.
+Ist sie neuer, zeigt WordPress das Update wie bei jedem anderen Plugin: unter *Plugins*, unter *Dashboard → Aktualisierungen* und als Zahl im Menü. Dazu kommt ein Hinweis auf dem Dashboard und unter *Einstellungen → Ondisos*, nur für Benutzer, die Plugins aktualisieren dürfen.
+Mit *Jetzt aktualisieren* lädt WordPress die ZIP aus GitLab und installiert sie; *Details anzeigen* zeigt die Release Notes. Auf Wunsch schaltet *Automatische Aktualisierungen aktivieren* in der Plugin-Liste den Rest ab.
+*Einstellungen → Ondisos → System-Information* zeigt unter *Neueste Version (GitLab)*, was zuletzt gefunden wurde; *Dashboard → Aktualisierungen → Erneut überprüfen* fragt sofort.
+
+- Die Abfrage geht vom WordPress-Server an `gitlab.hhs.karlsruhe.de` und sendet weder die Adresse Ihrer Website noch andere Daten (eigener User-Agent `ondisos-plugin/<Version>`).
+- Abschalten, z. B. wenn der Server nicht ins Internet darf: `define('ONDISOS_DISABLE_UPDATE_CHECK', true);` in `wp-config.php`. Dann wie unten von Hand aktualisieren.
+- Nur Installationen aus der Release-ZIP prüfen; Git-Installationen aktualisieren Sie mit `git pull` ([INSTALL-AUS-GIT.md](INSTALL-AUS-GIT.md#aktualisieren)).
+- Erreicht WordPress GitLab nicht, steht `ondisos - update check failed` im PHP-Fehlerlog; das Plugin arbeitet normal weiter.
+
+**Von Hand** (bis 3.2.0 und ohne Update-Prüfung):
+
 1. Die neue ZIP laden: [ondisos-plugin.zip](https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/releases/permalink/latest/downloads/ondisos-plugin.zip) (neueste Version) oder von der [Releases-Seite](https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/releases).
 2. *Plugins → Installieren → Plugin hochladen*, die ZIP wählen und, wenn WordPress nachfragt, **Aktuelles durch hochgeladenes ersetzen**.
 3. Bei aktiven Cache-Plugins den Cache leeren.
@@ -173,6 +185,7 @@ Die Anmeldedaten liegen im Backend und bleiben unberührt.
   Anmeldedaten **lesen** kann er damit nicht, es sind keine Daten kompromittiert. Abhilfe: Der Betreiber erneuert den API-Schlüssel im Backend (der alte ist sofort ungültig), Sie tragen den neuen ein.
 - ⚠️ Die Backend-Adresse in Produktion mit **HTTPS** (die Signaturen enthalten keinen Zeitstempel).
 - ⚠️ Upload-Größen im Backend sind begrenzt (`UPLOAD_MAX_SIZE`); der Virenscan läuft im Backend.
+- ℹ️ Updates kommen nur von `gitlab.hhs.karlsruhe.de`, über HTTPS und von der festen Download-Adresse des Releases (die Antwort von GitLab kann keine andere Adresse unterschieben). Eine Signaturprüfung des Pakets gibt es nicht; wer dem nicht vertraut, schaltet die Prüfung ab (siehe [Aktualisieren](#aktualisieren)).
 
 ## Mehrere WordPress-Websites
 

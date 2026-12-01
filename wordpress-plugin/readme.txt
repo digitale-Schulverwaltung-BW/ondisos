@@ -98,6 +98,7 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 == Changelog ==
 
 = 3.2.1 =
+* Updates über WordPress: Das Plugin fragt GitLab nach der neuesten Release-Version (höchstens alle 12 Stunden), WordPress zeigt das Update unter Plugins und Dashboard → Aktualisierungen und installiert es auf Klick; Hinweis für Administratoren auf dem Dashboard. Abschalten mit define('ONDISOS_DISABLE_UPDATE_CHECK', true); in wp-config.php
 * Unterschriften gehen als Datei an WordPress statt als data:image/png;base64 im Formularfeld: Eine Web Application Firewall mit OWASP Core Rule Set (Regeln 941130, 941170) blockte Anmeldungen mit Unterschrift mit HTTP 403, ebenso das Senden der Unterschrift vom Smartphone. Gespeichert wird die Unterschrift unverändert
 
 = 3.2.0 =
@@ -137,7 +138,7 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 == Upgrade Notice ==
 
 = 3.2.1 =
-Behebt HTTP 403 beim Absenden von Formularen mit Unterschrift hinter einer Web Application Firewall. Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.
+Behebt HTTP 403 beim Absenden von Formularen mit Unterschrift hinter einer Web Application Firewall. Ab dieser Version meldet WordPress neue Plugin-Versionen selbst und installiert sie auf Klick. Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.
 
 = 3.2.0 =
 Zuerst das Backend auf 3.2.0 aktualisieren, danach das Plugin. Das Backend nimmt ab 3.2.0 nur noch Signaturformat 2 an; die Umgebungsvariable API_SIGNATURE_VERSION=1 (Notausstieg aus 3.1.2) entfernen. Steht ein Reverse-Proxy vor WordPress, unter „Vertrauenswürdige Proxys“ eintragen, sonst teilen sich alle Besucher das Limit für QR-Codes der Unterschrift per Smartphone. Siehe docs/betreiber/MIGRATION-3.2.md im Ondisos-Repository.
