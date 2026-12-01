@@ -24,6 +24,7 @@ class SignatureRelayTest extends TestCase
         require_once __DIR__ . '/../../../../frontend/src/Services/BackendApiClient.php';
         require_once __DIR__ . '/../../../../frontend/src/Services/SignatureRelay.php';
         require_once __DIR__ . '/../../../../frontend/src/Utils/ClientIp.php';
+        require_once __DIR__ . '/../../../../frontend/src/Utils/SignatureUploads.php';
     }
 
     protected function tearDown(): void
@@ -204,6 +205,43 @@ class SignatureRelayTest extends TestCase
     public function testSiblingUrl(array $server, string $expected): void
     {
         $this->assertSame($expected, \Frontend\Services\SignatureRelay::siblingUrl($server, 'sign.php'));
+    }
+
+    public function testJsonRequestHasNoMultipartInput(): void
+    {
+        $this->assertNull(\Frontend\Services\SignatureRelay::multipartInput([], []));
+    }
+
+    public function testMultipartSubmitBecomesInputWithDataUri(): void
+    {
+        $png = "\x89PNG\r\n\x1a\n" . 'bild';
+        $path = (string)tempnam(sys_get_temp_dir(), 'sig');
+        file_put_contents($path, $png);
+
+        $input = \Frontend\Services\SignatureRelay::multipartInput(
+            ['relay_action' => 'submit', 'id' => 'abc', 'token' => 'tok', 'extra' => 'x'],
+            ['png' => ['name' => 'signature.png', 'type' => 'image/png', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => strlen($png)]]
+        );
+        unlink($path);
+
+        $this->assertSame(
+            ['action' => 'submit', 'id' => 'abc', 'token' => 'tok', 'png' => 'data:image/png;base64,' . base64_encode($png)],
+            $input
+        );
+    }
+
+    public function testMultipartFileThatIsNoImageBecomesEmptyPng(): void
+    {
+        $path = (string)tempnam(sys_get_temp_dir(), 'sig');
+        file_put_contents($path, '<svg/>');
+
+        $input = \Frontend\Services\SignatureRelay::multipartInput(
+            ['relay_action' => 'submit', 'id' => 'abc', 'token' => 'tok'],
+            ['png' => ['name' => 'x', 'type' => 'image/png', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => 6]]
+        );
+        unlink($path);
+
+        $this->assertSame('', $input['png'] ?? null);
     }
 
     public function testSurveyTitle(): void

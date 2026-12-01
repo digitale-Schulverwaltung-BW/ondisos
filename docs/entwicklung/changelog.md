@@ -1,7 +1,13 @@
 # Änderungshistorie
 
-Versionsübersicht. Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
+Versionsübersicht. 3.2.1 ist eine Korrekturversion ohne Migration. Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
 
+
+## 3.2.1
+
+**Korrekturen**
+- ✅ Anmeldungen mit Unterschrift scheiterten hinter einer Web Application Firewall mit HTTP 403 (gemeldet mit Sophos-WAF): Die Unterschrift (`signaturepad`) stand als `data:image/png;base64,…` im Formularfeld `survey_data`, das OWASP Core Rule Set wertet das als XSS (Regeln 941130 `;base64` und 941170 `data:image/png;`, zusammen Anomaly Score 10). Die Anfrage erreichte weder WordPress noch das Backend, der Besucher sah „Server-Fehler (HTTP 403)“. Jetzt ersetzt `SurveyHandlerBase::addSignatureUploads()` jede Bild-Data-URI in `survey_data` (auch in dynamischen Panels) durch die Marke `ondisos-sig:<n>` und sendet das Bild als Datei `ondisos_sig_<n>`; `Frontend\Utils\SignatureUploads` (aufgerufen in `AnmeldungService`) setzt es wieder als Data-URI ein, nur PNG/JPEG nach den ersten Bytes, höchstens 370 000 Bytes, und nimmt die Datei aus den Anhängen. Fehlt das Bild zu einer Marke, wird die Anmeldung abgelehnt (`validation.signature_invalid`). Backend, Datenbank, PDF, Export und E-Mail sind unverändert; eine Data-URI direkt in `survey_data` (Skript aus dem Browser-Cache) wird weiter angenommen. Tests: `SignatureUploadsTest`, `signature-upload.test.mjs`
+- ✅ Dasselbe bei der Unterschrift per Smartphone: `sign-page.js` sendet `submit` als Multipart mit dem PNG als Datei `png` und der Aktion im Feld `relay_action` (ein POST-Feld `action` würde in WordPress `?action=ondisos_sig` überschreiben); `SignatureRelay::multipartInput()` macht daraus wieder die Eingabe mit Data-URI, für Standalone (`api/signature.php`) und Plugin. Fehlersuche bei WAF-Sperren: [betrieb.md](../betreiber/betrieb.md#weitere-fehlerbilder)
 
 ## 3.2.0
 

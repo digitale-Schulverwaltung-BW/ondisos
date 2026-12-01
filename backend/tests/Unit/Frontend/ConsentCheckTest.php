@@ -19,7 +19,7 @@ class ConsentCheckTest extends TestCase
         parent::setUp();
         $src = __DIR__ . '/../../../../frontend/src/';
         foreach (['Config/FormConfig', 'Services/BackendApiClient', 'Services/EmailService', 'Services/MessageService',
-                  'Utils/ClientIp', 'Utils/ConsentCheck', 'Services/AnmeldungService'] as $file) {
+                  'Utils/ClientIp', 'Utils/ConsentCheck', 'Utils/SignatureUploads', 'Services/AnmeldungService'] as $file) {
             require_once $src . $file . '.php';
         }
     }

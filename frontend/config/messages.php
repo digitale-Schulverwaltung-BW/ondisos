@@ -208,6 +208,7 @@ return [
         'pattern_mismatch' => 'Ungültiges Format',
         'file_required' => 'Bitte wählen Sie eine Datei',
         'consent_required' => 'Bitte akzeptieren Sie die Bedingungen',
+        'signature_invalid' => 'Die Unterschrift konnte nicht übertragen werden. Bitte unterschreiben Sie erneut.',
     ],
 
     /**

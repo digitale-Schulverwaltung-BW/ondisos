@@ -24,12 +24,30 @@ const SignPage = (() => {
         return text.replace(/\{\{(\w+)\}\}/g, (_, name) => (name in replacements ? String(replacements[name]) : ''));
     }
 
+    /** The PNG as multipart file: a web application firewall blocks "data:image/png;base64," in a request body. */
+    function pngForm(png) {
+        const [head, base64] = png.split(',');
+        const binary = atob(base64 || '');
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        const form = new FormData();
+        // "relay_action", not "action": in WordPress that would override ?action=ondisos_sig (SignatureRelay)
+        form.append('relay_action', 'submit');
+        form.append('id', id);
+        form.append('token', token);
+        form.append('png', new Blob([bytes], { type: (head.match(/^data:([^;]+)/) || [])[1] || 'image/png' }), 'signature.png');
+        return form;
+    }
+
     async function call(action, data = {}) {
         try {
+            const multipart = action === 'submit';
             const response = await fetch(cfg.endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action, id, token, ...data }),
+                ...(multipart ? {} : { headers: { 'Content-Type': 'application/json' } }),
+                body: multipart ? pngForm(data.png) : JSON.stringify({ action, id, token, ...data }),
                 credentials: 'omit',
                 cache: 'no-store',
             });

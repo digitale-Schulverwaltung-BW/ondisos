@@ -3,7 +3,7 @@
 //
 // Relay for the signature on a smartphone (3.2.0a): the form page (create, poll) and the phone page
 // (info, submit) talk to this script, which forwards to the backend over the signed API.
-// POST JSON {"action": …}; create and poll carry the CSRF token in the X-CSRF-Token header.
+// POST JSON {"action": …} (submit: multipart, see SignatureRelay::multipartInput); create and poll carry the CSRF token in the X-CSRF-Token header.
 
 declare(strict_types=1);
 
@@ -30,8 +30,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     $send(['code' => 405, 'body' => ['ok' => false, 'error' => 'method']]);
 }
 
-$raw = (string)file_get_contents('php://input', false, null, 0, SignatureRelay::MAX_BODY_BYTES + 1);
-$input = strlen($raw) <= SignatureRelay::MAX_BODY_BYTES ? json_decode($raw, true) : null;
+// The phone sends "submit" as multipart (PNG as file, see SignatureRelay::multipartInput), everything else is JSON
+$input = SignatureRelay::multipartInput($_POST, $_FILES);
+if ($input === null) {
+    $raw = (string)file_get_contents('php://input', false, null, 0, SignatureRelay::MAX_BODY_BYTES + 1);
+    $input = strlen($raw) <= SignatureRelay::MAX_BODY_BYTES ? json_decode($raw, true) : null;
+}
 if (!is_array($input)) {
     $send(['code' => 400, 'body' => ['ok' => false, 'error' => 'invalid_input']]);
 }

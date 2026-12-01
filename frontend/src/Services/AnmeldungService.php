@@ -8,6 +8,7 @@ namespace Frontend\Services;
 use Frontend\Config\FormConfig;
 use Frontend\Utils\ClientIp;
 use Frontend\Utils\ConsentCheck;
+use Frontend\Utils\SignatureUploads;
 
 class AnmeldungService
 {
@@ -46,6 +47,18 @@ class AnmeldungService
             return [
                 'success' => false,
                 'error'   => MessageService::withContact('errors.form_unavailable'),
+            ];
+        }
+
+        // Signatures come as files (a WAF blocks data URIs in form fields): back into the data, out of the attachments
+        try {
+            ['data' => $surveyData, 'files' => $files] = SignatureUploads::restore($surveyData, $files);
+        } catch (\InvalidArgumentException $e) {
+            error_log("Submission refused for form '{$formKey}': " . $e->getMessage());
+
+            return [
+                'success' => false,
+                'error'   => MessageService::get('validation.signature_invalid', 'Die Unterschrift konnte nicht übertragen werden. Bitte unterschreiben Sie erneut.'),
             ];
         }
 

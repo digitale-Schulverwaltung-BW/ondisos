@@ -19,7 +19,7 @@ class PrefillLinkTest extends TestCase
         parent::setUp();
         $src = __DIR__ . '/../../../../frontend/src/';
         foreach (['Config/FormConfig', 'Services/BackendApiClient', 'Services/MessageService', 'Utils/ClientIp',
-                  'Utils/ConsentCheck', 'Services/AnmeldungService'] as $file) {
+                  'Utils/ConsentCheck', 'Utils/SignatureUploads', 'Services/AnmeldungService'] as $file) {
             require_once $src . $file . '.php';
         }
         FormConfig::load(['bs' => ['form' => 'bs.json', 'prefill_fields' => ['Ausbildungsbetrieb', 'Ausbilder']]]);

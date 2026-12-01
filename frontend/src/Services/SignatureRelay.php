@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 namespace Frontend\Services;
 
+use Frontend\Utils\SignatureUploads;
+
 /**
  * Relay for the signature on a smartphone (3.2.0a): browser ⇄ frontend ⇄ backend.
  *
@@ -26,6 +28,12 @@ final class SignatureRelay
     public const ACTIONS_NEEDING_CSRF = ['create', 'poll'];
     /** Request body limit: a signature PNG (≤ 200 000 characters) plus a few fields. */
     public const MAX_BODY_BYTES = 262144;
+
+    /**
+     * Field with the action in a multipart request. Not "action": in WordPress a POST field "action"
+     * would override ?action=ondisos_sig and admin-ajax.php would route the request elsewhere.
+     */
+    public const MULTIPART_ACTION_FIELD = 'relay_action';
 
     /** Fields handed back to the browser per action. */
     private const RESPONSE_FIELDS = [
@@ -110,6 +118,37 @@ final class SignatureRelay
         }
 
         return ['code' => 200, 'body' => $body];
+    }
+
+    /**
+     * Input of a multipart request, null if the request has no MULTIPART_ACTION_FIELD (then the body is JSON).
+     *
+     * The phone sends "submit" as multipart with the PNG as file "png": a web application firewall blocks
+     * "data:image/png;base64," in a request body (see SignatureUploads). Here it becomes the data URI again,
+     * '' if the file is missing or not an image (the backend then answers bad_image).
+     *
+     * @param array<string, mixed> $post  $_POST (unslashed in WordPress)
+     * @param array<string, mixed> $files $_FILES
+     * @return array<string, mixed>|null
+     */
+    public static function multipartInput(array $post, array $files): ?array
+    {
+        $action = $post[self::MULTIPART_ACTION_FIELD] ?? null;
+        if (!is_string($action)) {
+            return null;
+        }
+
+        $input = ['action' => $action];
+        foreach (['id', 'token'] as $field) {
+            if (is_string($post[$field] ?? null)) {
+                $input[$field] = $post[$field];
+            }
+        }
+        if (array_key_exists('png', $files)) {
+            $input['png'] = SignatureUploads::dataUri($files['png']) ?? '';
+        }
+
+        return $input;
     }
 
     /**

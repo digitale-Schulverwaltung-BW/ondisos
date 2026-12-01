@@ -4,7 +4,7 @@ Tags: forms, survey, surveyjs, registration, anmeldung, Schule
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 License: MIT
 License URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/blob/main/LICENSE
 
@@ -97,6 +97,9 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 
 == Changelog ==
 
+= 3.2.1 =
+* Unterschriften gehen als Datei an WordPress statt als data:image/png;base64 im Formularfeld: Eine Web Application Firewall mit OWASP Core Rule Set (Regeln 941130, 941170) blockte Anmeldungen mit Unterschrift mit HTTP 403, ebenso das Senden der Unterschrift vom Smartphone. Gespeichert wird die Unterschrift unverändert
+
 = 3.2.0 =
 * SurveyJS Form Library 3.2.0 statt 2.3.15: neue Standardoptik, Knöpfe und Meldungen des Formulars auf Deutsch (z. B. „Weiter“, „Bitte beantworten Sie diese Frage.“); das Plugin lädt survey-core.min.css statt defaultV2.fontless.min.css
 * Unterschrift per Smartphone (nur wenn die Schule es im Backend einschaltet): Unterschriftsfelder zeigen einen QR-Code, unterschrieben wird auf dem Smartphone; Handy-Seite und Abgleich über admin-ajax.php (ondisos_sign, ondisos_sig), nur mit Nonce
@@ -132,6 +135,9 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 * Prefill über einfache URL-Parameter, dynamische Platzhalter (`placeholderExpression`)
 
 == Upgrade Notice ==
+
+= 3.2.1 =
+Behebt HTTP 403 beim Absenden von Formularen mit Unterschrift hinter einer Web Application Firewall. Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.
 
 = 3.2.0 =
 Zuerst das Backend auf 3.2.0 aktualisieren, danach das Plugin. Das Backend nimmt ab 3.2.0 nur noch Signaturformat 2 an; die Umgebungsvariable API_SIGNATURE_VERSION=1 (Notausstieg aus 3.1.2) entfernen. Steht ein Reverse-Proxy vor WordPress, unter „Vertrauenswürdige Proxys“ eintragen, sonst teilen sich alle Besucher das Limit für QR-Codes der Unterschrift per Smartphone. Siehe docs/betreiber/MIGRATION-3.2.md im Ondisos-Repository.

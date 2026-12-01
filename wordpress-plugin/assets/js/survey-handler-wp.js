@@ -177,7 +177,9 @@ class SurveyHandlerWP extends SurveyHandlerBase {
         // so the stored JSON contains only name/type references, not the full binary
         this.stripFileContent(data);
 
-        formData.append('survey_data', JSON.stringify(this._sortDataByQuestionOrder(data, sender)));
+        // Signatures as files, not as data URIs in survey_data (a WAF blocks those)
+        const surveyData = this.addSignatureUploads(formData, this._sortDataByQuestionOrder(data, sender));
+        formData.append('survey_data', JSON.stringify(surveyData));
 
         // Submit to server
         try {

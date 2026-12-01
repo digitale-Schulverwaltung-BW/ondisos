@@ -111,6 +111,37 @@ class SurveyHandlerBase {
     }
 
     /**
+     * Send signatures (signaturepad, also inside dynamic panels) as files instead of data URIs.
+     * A web application firewall (OWASP CRS rules 941130/941170) blocks "data:image/png;base64," in a
+     * form field. Each image data URI in `data` becomes the marker "ondisos-sig:<n>" and the image goes
+     * along as file "ondisos_sig_<n>"; the server puts it back (Frontend\\Utils\\SignatureUploads).
+     * Call after stripFileContent(), on the object that is sent as survey_data.
+     *
+     * @param {FormData} formData
+     * @param {object} data survey_data (not changed: nested values may still belong to the survey model)
+     * @returns {object} copy of data with the markers
+     */
+    addSignatureUploads(formData, data) {
+        let count = 0;
+        const walk = (value) => {
+            if (typeof value === 'string' && /^data:image\/(png|jpeg);base64,/.test(value)) {
+                const index = count++;
+                const blob = this.dataUrlToBlob(value);
+                formData.append(`ondisos_sig_${index}`, blob, `signature-${index}.${blob.type === 'image/jpeg' ? 'jpg' : 'png'}`);
+                return `ondisos-sig:${index}`;
+            }
+            if (Array.isArray(value)) {
+                return value.map(walk);
+            }
+            if (value && typeof value === 'object') {
+                return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v)]));
+            }
+            return value;
+        };
+        return walk(data);
+    }
+
+    /**
      * Honeypot: legt ein für Menschen unsichtbares Feld im Formular-Container an.
      * Bots, die alle Felder befüllen, füllen es mit; der Server verwirft solche Anmeldungen.
      * Der Feldname muss zu App\\Utils\\Honeypot::FIELD (PHP) passen.

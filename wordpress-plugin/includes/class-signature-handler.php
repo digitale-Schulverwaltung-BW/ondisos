@@ -75,8 +75,12 @@ class Signature_Handler
             wp_send_json(['ok' => false, 'error' => 'method'], 405);
         }
 
-        $raw = (string)file_get_contents('php://input', false, null, 0, SignatureRelay::MAX_BODY_BYTES + 1);
-        $input = strlen($raw) <= SignatureRelay::MAX_BODY_BYTES ? json_decode($raw, true) : null;
+        // The phone sends "submit" as multipart (PNG as file, see SignatureRelay::multipartInput), everything else is JSON
+        $input = SignatureRelay::multipartInput(wp_unslash($_POST), $_FILES);
+        if ($input === null) {
+            $raw = (string)file_get_contents('php://input', false, null, 0, SignatureRelay::MAX_BODY_BYTES + 1);
+            $input = strlen($raw) <= SignatureRelay::MAX_BODY_BYTES ? json_decode($raw, true) : null;
+        }
         if (!is_array($input)) {
             wp_send_json(['ok' => false, 'error' => 'invalid_input'], 400);
         }

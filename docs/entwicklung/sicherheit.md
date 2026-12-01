@@ -113,7 +113,7 @@ Ablauf und Entscheidungen: [PLAN-3.2.0a.md](plans/PLAN-3.2.0a.md), Datenfluss: [
 | Einmalig und kurzlebig | 10 Minuten ab Erzeugen; `submit` per bedingtem `UPDATE` nur einmal; das PNG wird genau einmal abgeholt (bedingtes `DELETE`), danach ist die Sitzung weg |
 | Kein Fremdbild unbemerkt im Formular | Der Rechner zeigt „Smartphone verbunden“ ab dem Scan und das Bild als Vorschau; erst **Übernehmen** setzt den Feldwert |
 | Bindung an den Tenant | Jede Abfrage nach `tenant_id` gefiltert; ein Token eines anderen Tenants ist ungültig. Fehlversuche (unbekannte Sitzung, falsches Token) protokolliert das Audit-Log als `signature_handoff_rejected`, abgelaufene Codes nicht |
-| Bildprüfung | nur `data:image/png;base64,…`, höchstens 200 000 Zeichen, PNG-Signatur und -Maße geprüft; mit GD dekodiert und neu kodiert (entfernt Metadaten und angehängte Daten) |
+| Bildprüfung | nur `data:image/png;base64,…`, höchstens 200 000 Zeichen, PNG-Signatur und -Maße geprüft; mit GD dekodiert und neu kodiert (entfernt Metadaten und angehängte Daten). Vom Smartphone kommt das PNG seit 3.2.1 als Multipart-Datei (eine WAF sperrt Data-URIs im Body), `SignatureRelay::multipartInput()` macht daraus die Data-URI |
 | Kein anonymer Bildspeicher | Rate-Limit je Besucher (`X-Ondisos-Client`) und Aktion (`create` 10 je 10 Minuten, `poll` 60, `info`/`submit` 30 je Minute), höchstens 200 offene Sitzungen je Tenant |
 | QR-Code zeigt nie auf fremde Adressen | Die Adresse der Handy-Seite setzt der Server (`SignatureRelay`), nie der Browser; das Backend nimmt nur absolute http(s)-URLs ohne Fragment und Zugangsdaten |
 | CSRF | `create` und `poll` brauchen CSRF-Token bzw. WordPress-Nonce; `info` und `submit` sind durch das Schreib-Token berechtigt |

@@ -239,7 +239,9 @@ class SurveyHandler extends SurveyHandlerBase {
         // so the stored JSON contains only name/type references, not the full binary
         this.stripFileContent(data);
 
-        formData.append('survey_data', JSON.stringify(this._sortDataByQuestionOrder(data, sender)));
+        // Signatures as files, not as data URIs in survey_data (a WAF blocks those)
+        const surveyData = this.addSignatureUploads(formData, this._sortDataByQuestionOrder(data, sender));
+        formData.append('survey_data', JSON.stringify(surveyData));
         formData.append('csrf_token', this.csrfToken);
         formData.append('website_url', typeof this.honeypotValue === 'function' ? this.honeypotValue() : '');
         formData.append('meta', JSON.stringify({
