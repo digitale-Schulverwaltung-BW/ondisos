@@ -214,4 +214,24 @@ class ListColumnsTest extends TestCase
     {
         $this->assertSame('$."a \"b\" \\\\c"', ListColumns::jsonPath('a "b" \\c'));
     }
+
+    public function testHiddenKeepsKnownStandardColumnsInListOrder(): void
+    {
+        $this->assertSame(['version', 'email'], ListColumns::hidden(['email', 'id', 'version', 'unknown', 5]));
+    }
+
+    public function testHiddenIgnoresNonArrayInput(): void
+    {
+        $this->assertSame([], ListColumns::hidden('email'));
+    }
+
+    public function testHiddenExceptHidesUntickedStandardColumns(): void
+    {
+        $this->assertSame(['version', 'email'], ListColumns::hiddenExcept(['name', 'status', 'created_at']));
+    }
+
+    public function testHiddenExceptWithNothingTickedHidesAllStandardColumns(): void
+    {
+        $this->assertSame(ListColumns::STANDARD, ListColumns::hiddenExcept(null));
+    }
 }

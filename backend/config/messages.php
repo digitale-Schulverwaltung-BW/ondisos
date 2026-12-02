@@ -113,6 +113,7 @@ return [
             'email' => 'E-Mail',
             'status' => 'Status',
             'date' => 'Datum',
+            'version' => 'Version',
             'created_at' => 'Erstellt am',
             'updated_at' => 'Aktualisiert am',
             'deleted_at' => 'Gelöscht am',
@@ -122,7 +123,10 @@ return [
         // Extra columns from the survey data (registration list)
         'list_columns' => [
             'button' => 'Spalten',
-            'hint' => 'Felder aus dem Formular als zusätzliche Spalten anzeigen',
+            'title' => 'Spalten ein- oder ausblenden',
+            'standard' => 'Standardspalten',
+            'hint' => 'Felder aus dem Formular als zusätzliche Spalten',
+            'no_fields' => 'Dieses Formular bietet keine Felder als Spalten (Survey nur als Datei im Frontend).',
             'max' => 'höchstens {{max}}',
             'apply' => 'Übernehmen',
             'yes' => 'Ja',

@@ -73,6 +73,17 @@ function hiddenInputs(array $params): string
 
 $isDataSort = str_starts_with($sortColumn, ListColumns::SORT_PREFIX);
 
+// Column picker (one form selected): standard columns can be hidden, survey fields added
+$showPicker = $selectedForm !== '';
+$visible = fn(string $column): bool => !in_array($column, $hiddenColumns, true);
+$standardLabels = [
+    'version'    => M::get('ui.table.version', 'Version'),
+    'name'       => M::get('ui.table.name'),
+    'email'      => M::get('ui.table.email'),
+    'status'     => M::get('ui.table.status'),
+    'created_at' => M::get('ui.table.date'),
+];
+
 // Get trash count for badge
 $trashCount = count($repository->findDeleted());
 require __DIR__ . '/../inc/header.php';
@@ -141,7 +152,7 @@ require __DIR__ . '/../inc/header.php';
         <?php if ($selectedStatus !== ''): ?>
             <input type="hidden" name="status" value="<?= htmlspecialchars($selectedStatus) ?>">
         <?php endif; ?>
-        <?= hiddenInputs(array_filter(['cols' => $extraColumns, 'f' => $dataFilters])) ?>
+        <?= hiddenInputs(array_filter(['cols' => $extraColumns, 'hide' => $hiddenColumns, 'f' => $dataFilters])) ?>
 
         <label for="perPage" class="form-label mb-0"><?= M::get('ui.entries_per_page') ?></label>
         <select name="perPage" id="perPage" class="form-select form-select-sm w-auto" data-autosubmit>
@@ -162,20 +173,21 @@ require __DIR__ . '/../inc/header.php';
     if ($emailSearch !== '')   $filterBase['email']   = $emailSearch;
     if ($selectedStatus !== '') $filterBase['status'] = $selectedStatus;
     if ($extraColumns !== [])  $filterBase['cols']    = $extraColumns;
+    if ($hiddenColumns !== []) $filterBase['hide']    = $hiddenColumns;
     if ($dataFilters !== [])   $filterBase['f']       = $dataFilters;
     ?>
     <!-- Filter form: kept outside the bulk form (nested forms are invalid HTML and made the name filter submit the bulk form).
          The filter fields in the table header belong to it through their form="" attribute. -->
     <form method="get" id="filter-form">
-        <?= hiddenInputs(array_intersect_key($filterBase, array_flip(['form', 'perPage', 'cols']))) ?>
+        <?= hiddenInputs(array_intersect_key($filterBase, array_flip(['form', 'perPage', 'cols', 'hide']))) ?>
         <input type="hidden" name="sort" value="<?= htmlspecialchars($sortColumn) ?>">
         <input type="hidden" name="dir" value="<?= htmlspecialchars($sortDirection) ?>">
         <input type="hidden" name="page" value="1">
     </form>
-    <?php if ($columnCatalog !== []): ?>
-        <!-- Column picker: extra columns from the survey data (checkboxes in the table header) -->
+    <?php if ($showPicker): ?>
+        <!-- Column picker: hide standard columns, add extra columns from the survey data (checkboxes in the table header) -->
         <form method="get" id="columns-form">
-            <?= hiddenInputs(array_diff_key($filterBase, ['cols' => true])) ?>
+            <?= hiddenInputs(array_diff_key($filterBase, ['cols' => true, 'hide' => true])) ?>
             <input type="hidden" name="sort" value="<?= htmlspecialchars($sortColumn) ?>">
             <input type="hidden" name="dir" value="<?= htmlspecialchars($sortDirection) ?>">
             <input type="hidden" name="cols_set" value="1">
@@ -233,27 +245,37 @@ require __DIR__ . '/../inc/header.php';
                     <?php if ($selectedForm === ''): ?>
                     <th><?= M::get('ui.table.form') ?></th>
                     <?php endif; ?>
-                    <th style="white-space: nowrap; min-width: 100px">Version</th>
+                    <?php if ($visible('version')): ?>
+                    <th style="white-space: nowrap; min-width: 100px"><?= htmlspecialchars($standardLabels['version']) ?></th>
+                    <?php endif; ?>
+                    <?php if ($visible('name')): ?>
                     <th>
                         <a href="<?= sortUrl('name', $sortColumn, $sortDirection, $filterBase) ?>" class="text-decoration-none text-dark fw-semibold">
                             <?= M::get('ui.table.name') ?><?= sortIndicator('name', $sortColumn, $sortDirection) ?>
                         </a>
                     </th>
+                    <?php endif; ?>
+                    <?php if ($visible('email')): ?>
                     <th>
                         <a href="<?= sortUrl('email', $sortColumn, $sortDirection, $filterBase) ?>" class="text-decoration-none text-dark fw-semibold">
                             <?= M::get('ui.table.email') ?><?= sortIndicator('email', $sortColumn, $sortDirection) ?>
                         </a>
                     </th>
+                    <?php endif; ?>
+                    <?php if ($visible('status')): ?>
                     <th>
                         <a href="<?= sortUrl('status', $sortColumn, $sortDirection, $filterBase) ?>" class="text-decoration-none text-dark fw-semibold">
                             <?= M::get('ui.table.status') ?><?= sortIndicator('status', $sortColumn, $sortDirection) ?>
                         </a>
                     </th>
+                    <?php endif; ?>
+                    <?php if ($visible('created_at')): ?>
                     <th style="white-space: nowrap; min-width: 140px">
                         <a href="<?= sortUrl('created_at', $sortColumn, $sortDirection, $filterBase) ?>" class="text-decoration-none text-dark fw-semibold">
                             <?= M::get('ui.table.date') ?><?= sortIndicator('created_at', $sortColumn, $sortDirection) ?>
                         </a>
                     </th>
+                    <?php endif; ?>
                     <?php foreach ($extraColumns as $col): $sortKey = ListColumns::SORT_PREFIX . $col; ?>
                     <th>
                         <a href="<?= sortUrl($sortKey, $sortColumn, $sortDirection, $filterBase) ?>" class="text-decoration-none text-dark fw-semibold"
@@ -262,25 +284,39 @@ require __DIR__ . '/../inc/header.php';
                         </a>
                     </th>
                     <?php endforeach; ?>
-                    <?php if ($columnCatalog !== []): ?>
+                    <?php if ($showPicker): ?>
                     <th class="text-end" style="width: 1%">
                         <div class="dropdown">
                             <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown"
-                                    data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="<?= htmlspecialchars(M::get('ui.list_columns.hint')) ?>">
+                                    data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" title="<?= htmlspecialchars(M::get('ui.list_columns.title')) ?>">
                                 <?= M::get('ui.list_columns.button') ?>
                             </button>
                             <div class="dropdown-menu dropdown-menu-end p-0 fw-normal" style="min-width: 18rem; max-width: 24rem">
                                 <!-- Header with the apply button stays in place; only the field list scrolls -->
                                 <div class="d-flex align-items-start gap-2 p-3 pb-2 border-bottom">
                                     <div class="small text-muted flex-grow-1">
-                                        <?= htmlspecialchars(M::get('ui.list_columns.hint')) ?>
-                                        (<?= htmlspecialchars(M::format('ui.list_columns.max', ['max' => ListColumns::MAX_COLUMNS])) ?>)
+                                        <?= htmlspecialchars(M::get('ui.list_columns.title')) ?>
                                     </div>
                                     <button type="submit" form="columns-form" class="btn btn-primary btn-sm">
                                         <?= M::get('ui.list_columns.apply') ?>
                                     </button>
                                 </div>
                                 <div class="px-3 py-2" style="max-height: 60vh; overflow-y: auto">
+                                    <div class="small fw-semibold mb-1"><?= htmlspecialchars(M::get('ui.list_columns.standard')) ?></div>
+                                    <?php foreach ($standardLabels as $name => $label): $id = 'std-' . $name; ?>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="std[]" form="columns-form" id="<?= $id ?>"
+                                                   value="<?= htmlspecialchars($name) ?>" <?= $visible($name) ? 'checked' : '' ?>>
+                                            <label class="form-check-label" for="<?= $id ?>"><?= htmlspecialchars($label) ?></label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    <div class="small fw-semibold mt-2 mb-1">
+                                        <?= htmlspecialchars(M::get('ui.list_columns.hint')) ?>
+                                        <span class="fw-normal text-muted">(<?= htmlspecialchars(M::format('ui.list_columns.max', ['max' => ListColumns::MAX_COLUMNS])) ?>)</span>
+                                    </div>
+                                    <?php if ($columnCatalog === []): ?>
+                                        <div class="small text-muted"><?= htmlspecialchars(M::get('ui.list_columns.no_fields')) ?></div>
+                                    <?php endif; ?>
                                     <?php foreach ($columnCatalog as $name => $column): $name = (string)$name; $id = 'col-' . md5($name); ?>
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" name="cols[]" form="columns-form" id="<?= $id ?>"
@@ -297,19 +333,37 @@ require __DIR__ . '/../inc/header.php';
                     <?php endif; ?>
                 </tr>
                 <!-- Filter row -->
+                <?php
+                $hasFilters = $nameSearch !== '' || $emailSearch !== '' || $selectedStatus !== '' || $dataFilters !== [];
+                $resetButton = '';
+                if ($hasFilters) {
+                    $resetParams = [];
+                    if ($selectedForm !== '') $resetParams['form'] = $selectedForm;
+                    if ($pagination['perPage'] !== 25) $resetParams['perPage'] = $pagination['perPage'];
+                    if ($extraColumns !== []) $resetParams['cols'] = $extraColumns;
+                    if ($hiddenColumns !== []) $resetParams['hide'] = $hiddenColumns;
+                    $resetButton = '<a href="?' . htmlspecialchars(http_build_query($resetParams)) . '" class="btn btn-outline-secondary btn-sm" title="'
+                        . htmlspecialchars(M::get('ui.filters.reset_filters')) . '">&#10005;</a>';
+                }
+                ?>
                 <tr class="table-light">
                     <th></th>
-                    <th></th><!-- ID: no filter -->
+                    <th><?= $visible('created_at') ? '' : $resetButton ?></th><!-- ID: no filter (reset button when the date column is hidden) -->
                     <?php if ($selectedForm === ''): ?><th></th><?php endif; ?>
-                    <th></th><!-- Version: no filter -->
+                    <?php if ($visible('version')): ?><th></th><?php endif; ?><!-- Version: no filter -->
+                    <?php if ($visible('name')): ?>
                     <th>
                         <input type="text" name="name" form="filter-form" value="<?= htmlspecialchars($nameSearch) ?>"
                                    class="form-control form-control-sm" placeholder="Filter…" style="min-width:100px">
                     </th>
+                    <?php endif; ?>
+                    <?php if ($visible('email')): ?>
                     <th>
                         <input type="text" name="email" form="filter-form" value="<?= htmlspecialchars($emailSearch) ?>"
                                    class="form-control form-control-sm" placeholder="Filter…" style="min-width:120px">
                     </th>
+                    <?php endif; ?>
+                    <?php if ($visible('status')): ?>
                     <th>
                         <select name="status" form="filter-form" class="form-select form-select-sm" data-autosubmit style="min-width:110px">
                                 <option value="">Alle</option>
@@ -320,18 +374,8 @@ require __DIR__ . '/../inc/header.php';
                                 <?php endforeach; ?>
                             </select>
                     </th>
-                    <th>
-                        <?php
-                        $hasFilters = $nameSearch !== '' || $emailSearch !== '' || $selectedStatus !== '' || $dataFilters !== [];
-                        if ($hasFilters):
-                            $resetParams = [];
-                            if ($selectedForm !== '') $resetParams['form'] = $selectedForm;
-                            if ($pagination['perPage'] !== 25) $resetParams['perPage'] = $pagination['perPage'];
-                            if ($extraColumns !== []) $resetParams['cols'] = $extraColumns;
-                        ?>
-                            <a href="?<?= http_build_query($resetParams) ?>" class="btn btn-outline-secondary btn-sm" title="Filter zurücksetzen">&#10005;</a>
-                        <?php endif; ?>
-                    </th>
+                    <?php endif; ?>
+                    <?php if ($visible('created_at')): ?><th><?= $resetButton ?></th><?php endif; ?>
                     <?php foreach ($extraColumns as $col): $column = $columnCatalog[$col]; ?>
                     <th>
                         <?php if (ListColumns::filterable($column)): ?>
@@ -346,7 +390,7 @@ require __DIR__ . '/../inc/header.php';
                         <?php endif; ?>
                     </th>
                     <?php endforeach; ?>
-                    <?php if ($columnCatalog !== []): ?><th></th><?php endif; ?>
+                    <?php if ($showPicker): ?><th></th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -364,9 +408,10 @@ require __DIR__ . '/../inc/header.php';
                         <?php if ($selectedForm === ''): ?>
                             <td><?= NH::displayHtml($anmeldung->formular) ?></td>
                         <?php endif; ?>
-                        <td><?= NH::displayHtml($anmeldung->formularVersion, 'v1.0') ?></td>
-                        <td><?= NH::displayHtml($anmeldung->name, 'Unbekannt') ?></td>
-                        <td><?= NH::displayHtml($anmeldung->email) ?></td>
+                        <?php if ($visible('version')): ?><td><?= NH::displayHtml($anmeldung->formularVersion, 'v1.0') ?></td><?php endif; ?>
+                        <?php if ($visible('name')): ?><td><?= NH::displayHtml($anmeldung->name, 'Unbekannt') ?></td><?php endif; ?>
+                        <?php if ($visible('email')): ?><td><?= NH::displayHtml($anmeldung->email) ?></td><?php endif; ?>
+                        <?php if ($visible('status')): ?>
                         <td>
                             <?php
                             $statusEnum = \App\Models\AnmeldungStatus::tryFromString($anmeldung->status);
@@ -377,11 +422,12 @@ require __DIR__ . '/../inc/header.php';
                                 <?= htmlspecialchars($statusLabel) ?>
                             </span>
                         </td>
-                        <td><?= $anmeldung->createdAt->format('d.m.Y H:i') ?></td>
+                        <?php endif; ?>
+                        <?php if ($visible('created_at')): ?><td><?= $anmeldung->createdAt->format('d.m.Y H:i') ?></td><?php endif; ?>
                         <?php foreach ($extraColumns as $col): $text = ListColumns::format($anmeldung->data[$col] ?? null, $columnCatalog[$col]); ?>
                             <td class="text-truncate" style="max-width: 16rem" title="<?= htmlspecialchars($text) ?>"><?= htmlspecialchars($text) ?></td>
                         <?php endforeach; ?>
-                        <?php if ($columnCatalog !== []): ?><td></td><?php endif; ?>
+                        <?php if ($showPicker): ?><td></td><?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -400,6 +446,7 @@ require __DIR__ . '/../inc/header.php';
             if ($emailSearch !== '')     $pageBase['email']   = $emailSearch;
             if ($selectedStatus !== '')  $pageBase['status']  = $selectedStatus;
             if ($extraColumns !== [])    $pageBase['cols']    = $extraColumns;
+            if ($hiddenColumns !== [])   $pageBase['hide']    = $hiddenColumns;
             if ($dataFilters !== [])     $pageBase['f']       = $dataFilters;
             if ($sortColumn !== 'id' || $sortDirection !== 'DESC') {
                 $pageBase['sort'] = $sortColumn;

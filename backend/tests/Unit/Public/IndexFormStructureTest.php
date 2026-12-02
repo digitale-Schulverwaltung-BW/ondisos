@@ -54,6 +54,7 @@ class IndexFormStructureTest extends TestCase
     public function testColumnPickerCheckboxesBelongToTheColumnsGetForm(): void
     {
         $this->assertMatchesRegularExpression('/name="cols\[\]"\s+form="columns-form"/', $this->source);
+        $this->assertMatchesRegularExpression('/name="std\[\]"\s+form="columns-form"/', $this->source);
         $this->assertStringContainsString('<form method="get" id="columns-form">', $this->source);
     }
 }

@@ -41,6 +41,9 @@ Die Seite **Anmeldungen** zeigt alle eingegangenen Anmeldungen, die neuesten obe
   Auswahlfelder zeigen den Text der Auswahl, Ja/Nein-Felder *Ja* oder *Nein*. Diese Spalten lassen sich ebenfalls sortieren (leere Angaben stehen
   immer unten), Auswahlfelder auch filtern. Ihre Spaltenwahl gilt je Formular, bis Sie sich abmelden. Uploads, Unterschriften und Tabellenfragen
   stehen nicht zur Wahl; Formulare, deren Survey nur als Datei im Frontend liegt, bieten keine Spalten.
+- **Spalten ausblenden:** In derselben Liste stehen oben die **Standardspalten** (Version, Name, E-Mail, Status, Datum). Entfernen Sie
+  das Häkchen, z. B. bei *Version*, und klicken Sie auf **Übernehmen**, damit mehr Platz für wichtigere Spalten bleibt. Eine ausgeblendete
+  Spalte filtert und sortiert nicht mehr. Die Wahl gilt wie die zusätzlichen Spalten je Formular, bis Sie sich abmelden.
 - **Einträge pro Seite:** 10, 25, 50 oder 100.
 - **Mehrere Einträge auswählen:** Kästchen vor den Nummern ankreuzen (das Kästchen in der Kopfzeile wählt alle angezeigten aus). Mit den Schaltflächen oberhalb der Tabelle wirken Sie dann auf alle ausgewählten Anmeldungen gleichzeitig; sie stehen unter [Bearbeitungsstand pflegen](#6-bearbeitungsstand-pflegen) und [Aufräumen](#7-aufräumen-archivieren-löschen-papierkorb).
 - Das **Dashboard** (Menü oben) zählt die Anmeldungen je Status und bietet unter **Schnellzugriff** direkt „Neue Anmeldungen".

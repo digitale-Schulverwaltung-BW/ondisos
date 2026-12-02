@@ -23,6 +23,12 @@ final class ListColumns
     /** Prefix of the sort parameter for an extra column (sort=f:<field name>). */
     public const SORT_PREFIX = 'f:';
 
+    /**
+     * Standard columns of the list that can be hidden (ID and checkbox stay: they lead to the entry and select it).
+     * Keys are the sort keys, except version, which is not sortable.
+     */
+    public const STANDARD = ['version', 'name', 'email', 'status', 'created_at'];
+
     /** Most generated rating steps that are still offered as filter choices. */
     private const MAX_RATING_STEPS = 20;
 
@@ -63,6 +69,28 @@ final class ListColumns
         $wanted = is_array($requested) ? array_filter($requested, 'is_string') : [];
         $selected = array_values(array_filter(array_keys($catalog), fn($name) => in_array((string)$name, $wanted, true)));
         return array_map('strval', array_slice($selected, 0, self::MAX_COLUMNS));
+    }
+
+    /**
+     * The requested standard columns to hide, in STANDARD order; unknown names are dropped.
+     *
+     * @return list<string>
+     */
+    public static function hidden(mixed $requested): array
+    {
+        $wanted = is_array($requested) ? array_filter($requested, 'is_string') : [];
+        return array_values(array_filter(self::STANDARD, fn($name) => in_array($name, $wanted, true)));
+    }
+
+    /**
+     * Standard columns to hide when the picker sends the ones left ticked (unticked = hidden).
+     *
+     * @return list<string>
+     */
+    public static function hiddenExcept(mixed $shown): array
+    {
+        $shown = is_array($shown) ? array_filter($shown, 'is_string') : [];
+        return array_values(array_filter(self::STANDARD, fn($name) => !in_array($name, $shown, true)));
     }
 
     /**

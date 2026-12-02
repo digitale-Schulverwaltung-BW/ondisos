@@ -36,6 +36,22 @@ class AnmeldungController
         $columnCatalog = $selectedForm !== '' && $this->columns !== null ? $this->columns->catalogFor($selectedForm) : [];
         $extraColumns = $this->selectedColumns($selectedForm, $columnCatalog);
 
+        // Hidden standard columns (only with one form selected); a hidden column neither filters nor sorts
+        $hiddenColumns = $this->hiddenColumns($selectedForm);
+        if (in_array('name', $hiddenColumns, true)) {
+            $nameSearch = '';
+        }
+        if (in_array('email', $hiddenColumns, true)) {
+            $emailSearch = '';
+        }
+        if (in_array('status', $hiddenColumns, true)) {
+            $selectedStatus = '';
+        }
+        if (in_array($sortColumn, $hiddenColumns, true)) {
+            $sortColumn = 'id';
+            $sortDirection = 'DESC';
+        }
+
         // Filters on choice columns; only for shown columns and values that are choices
         $dataFilters = [];
         $dataConditions = [];
@@ -92,6 +108,7 @@ class AnmeldungController
             'allowedPerPage' => $allowedPerPage,
             'columnCatalog' => $columnCatalog,
             'extraColumns' => $extraColumns,
+            'hiddenColumns' => $hiddenColumns,
             'dataFilters' => $dataFilters,
         ];
     }
@@ -119,6 +136,32 @@ class AnmeldungController
             return $selected;
         }
         return ListColumns::select($hasSession ? ($_SESSION['list_columns'][$tenantId][$form] ?? []) : [], $catalog);
+    }
+
+    /**
+     * Standard columns to hide: from the column picker (cols_set, ticked ones in std[]), from links (hide[]),
+     * otherwise the last choice for this form, kept in the session per tenant and form like the extra columns.
+     *
+     * @return list<string>
+     */
+    private function hiddenColumns(string $form): array
+    {
+        if ($form === '') {
+            return [];
+        }
+        $hasSession = session_status() === PHP_SESSION_ACTIVE;
+        $tenantId = TenantContext::getTenantId();
+
+        if (isset($_GET['cols_set']) || isset($_GET['hide'])) {
+            $hidden = isset($_GET['cols_set'])
+                ? ListColumns::hiddenExcept($_GET['std'] ?? [])
+                : ListColumns::hidden($_GET['hide']);
+            if ($hasSession) {
+                $_SESSION['list_hidden_columns'][$tenantId][$form] = $hidden;
+            }
+            return $hidden;
+        }
+        return ListColumns::hidden($hasSession ? ($_SESSION['list_hidden_columns'][$tenantId][$form] ?? []) : []);
     }
 
     /**
