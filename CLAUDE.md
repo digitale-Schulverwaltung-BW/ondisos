@@ -35,7 +35,7 @@ Tests im Container: [docker-entwicklung.md](docs/entwicklung/docker-entwicklung.
 
 ## Dokumentation
 
-- Nach Rollen in `docs/`, Anrede „Sie“. Jede neue Datei in `docs/README.md` eintragen; im Repository-Stamm nur `README.md` und `CLAUDE.md` (`DocsLinksTest` prüft das und alle relativen Links).
+- Nach Rollen in `docs/`, Anrede in der Dokumentation „Sie“. Jede neue Datei in `docs/README.md` eintragen; im Repository-Stamm nur `README.md` und `CLAUDE.md` (`DocsLinksTest` prüft das und alle relativen Links).
 - Befehle vor dem Aufschreiben ausführen; Behauptungen aus Code, Oberfläche oder Test belegen.
 - Doku-Überschriften umbenennen bricht den „?“-Button (`App\Utils\HelpLinks`); `HelpLinksTest` meldet es.
 - Versionsnummer an vier Stellen: `wordpress-plugin/ondisos.php`, `wordpress-plugin/readme.txt`, README-Badge, `App\Config\Version` (`HelpLinksTest` prüft).
