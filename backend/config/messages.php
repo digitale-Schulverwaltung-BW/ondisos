@@ -382,8 +382,8 @@ return [
         ],
         'source' => [
             'database' => 'Backend',
-            'file' => 'Datei im Frontend',
-            'file_hint' => 'Die Survey kommt aus einer Datei im Frontend.',
+            'unpublished' => 'Nicht veröffentlicht',
+            'unpublished_hint' => 'Im Backend ist noch keine Survey veröffentlicht. Liegt für das Formular eine Datei im Frontend, gilt sie bis dahin.',
         ],
         'new' => [
             'title' => 'Neues Formular anlegen',
@@ -396,7 +396,7 @@ return [
             'file' => 'Datei',
             'edit' => 'Survey bearbeiten',
             'fields' => '{{count}} Felder',
-            'import_hint' => 'Diese Survey liegt als Datei im Frontend. Mit „php import-surveys.php" lässt sie sich ins Backend übernehmen (siehe docs/betreiber/MIGRATION-3.1.md).',
+            'import_hint' => 'Im Backend ist noch keine Survey veröffentlicht. Liegt sie als Datei im Frontend, lässt sie sich mit „php import-surveys.php" ins Backend übernehmen (siehe docs/betreiber/MIGRATION-3.1.md).',
         ],
         'history' => [
             'title' => 'Verlauf',
@@ -488,7 +488,8 @@ return [
      * The whole group is embedded into the page as JSON; {{name}} placeholders are filled in by the script.
      */
     'builder' => [
-        'tab' => ['graphic' => 'Grafisch', 'json' => 'JSON'],
+        'tab' => ['preview' => 'Vorschau', 'graphic' => 'Struktur', 'json' => 'JSON'],
+        'split' => 'Breite der Spalten (Pfeiltasten verschieben, Doppelklick stellt zurück)',
         'structure' => 'Aufbau',
         'tree_label' => 'Seiten und Elemente',
         'props_label' => 'Eigenschaften',
@@ -550,7 +551,10 @@ return [
         'loading' => 'Der grafische Editor wird geladen …',
         'implicit_page' => 'Die Elemente dieser Survey stehen direkt im Dokument, ohne Seiten. Sie lassen sich hier bearbeiten; Seiten anlegen geht nur im Tab „JSON".',
         'value' => ['unset' => '(keiner)', 'yes' => 'Ja', 'no' => 'Nein'],
-        'select_hint' => 'Wählen Sie links das Formular, eine Seite oder ein Element aus. Hier bearbeiten Sie dann seine Eigenschaften.',
+        // Properties side while nothing is selected: three paragraphs, the first bold; the last only in the tab "Vorschau"
+        'select_hint' => 'Wählen Sie links das Formular, eine Seite oder ein Element aus.',
+        'select_hint_props' => 'Hier bearbeiten Sie dann seine Eigenschaften.',
+        'select_hint_order' => 'Zum Ändern der Reihenfolge der Elemente bitte in den Tab „Struktur“ wechseln und die Elemente dann mit der Maus verschieben.',
         'keys_hint' => 'Pfeiltasten: Auswahl · Alt + ↑/↓: verschieben, am Rand in die nächste Gruppe oder Seite · Alt + →: in die Gruppe darüber · Alt + ←: aus der Gruppe oder Antwort · Strg + D: duplizieren · Strg + Z: rückgängig · Entf: löschen · Enter: Eigenschaften · Esc: zurück zur Liste (auf dem Mac ⌘ statt Strg)',
         'drag_hint' => 'Mit der Maus: Elemente und Seiten ziehen. Auf eine Seite gezogen landet ein Element an deren Anfang, auf die Mitte einer Gruppe gezogen in der Gruppe.',
         'add_hint' => 'Neue Elemente erscheinen hinter dem gewählten Element, bei einer Seite oder Gruppe an deren Ende. Bausteine kommen auch hinter eine gewählte Gruppe, nicht hinein.',
@@ -832,7 +836,7 @@ return [
             'button' => 'Suchen',
             'button_help' => 'Im Editor auch mit Strg + F (Mac: ⌘ + F)',
         ],
-        'not_in_backend' => 'Diese Survey ist noch nicht im Backend gespeichert: das Formular nutzt die Datei im Frontend. Mit der ersten Veröffentlichung übernimmt das Backend.',
+        'not_in_backend' => 'Diese Survey ist noch nicht veröffentlicht. Liegt für das Formular eine Datei im Frontend, gilt sie bis zur ersten Veröffentlichung.',
         'no_survey_yet' => 'Noch keine Survey im Backend: Vorlage wählen oder leere Survey anlegen. Liegt für das Formular eine Datei im Frontend, gilt sie bis zur ersten Veröffentlichung.',
         'draft_stale' => 'Die veröffentlichte Survey hat sich seit diesem Entwurf geändert.',
         'draft_saved' => 'Entwurf gespeichert. Das veröffentlichte Formular ist unverändert.',
@@ -932,8 +936,10 @@ return [
         'open' => 'Live-Vorschau',
         'open_help' => 'Zeigt das Formular in einem eigenen Fenster, wie Besucher es sehen. Es folgt jeder Änderung, auch ungespeichert.',
         'title' => 'Live-Vorschau',
-        'pick' => 'Auswählen',
-        'pick_help' => 'Ein Klick in die Vorschau wählt das Element im Editor, statt das Formular auszufüllen. Ohne diesen Schalter: Alt + Klick.',
+        'popout' => 'Eigenes Fenster',
+        'popout_help' => 'Zeigt die Vorschau zusätzlich in einem eigenen Fenster, z. B. auf einem zweiten Bildschirm. Es folgt jeder Änderung, auch ungespeichert.',
+        'test' => 'Testen',
+        'test_help' => 'Das Formular ausfüllen wie Besucher. Ohne diesen Schalter wählt ein Klick in die Vorschau das Element im Editor; beim Testen geht das mit Alt + Klick.',
         'invisible' => 'Ausgeblendete zeigen',
         'invisible_help' => 'Zeigt auch Elemente, deren Bedingung gerade nicht erfüllt ist (blass).',
         'frame_note' => 'Live-Vorschau: zeigt den Stand im Editor, auch ungespeichert. Eingaben werden nicht gespeichert, „Abschicken" sendet nichts.',

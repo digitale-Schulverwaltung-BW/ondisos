@@ -8,7 +8,9 @@ use App\Services\MessageService as M;
  * browser check of the editor (backend/tools/survey-builder-harness).
  *
  * Needs: $liveForm (form key), $liveFrameUrl, $liveCheckUrl, $liveCsrf, $liveThemeMissing (bool), ff_e().
- * The script (assets/survey-builder/live-window.js) talks to the editor (window.opener) and the frame.
+ * Optional: $liveEmbedded (3.2.3): the page sits in the editor's tab "Vorschau"; the title is left out (the tab names it).
+ * The script (assets/survey-builder/live-window.js) talks to the editor (window.opener, or the parent when embedded) and
+ * the frame.
  *
  * Theme mode (3.2.0b AP3, theme_preview_live.php): $liveMode = 'theme'; then $liveForm is the theme name, the frame shows
  * the published survey of a form that uses the theme and gets the theme text from the editor. Also needs $liveForms
@@ -17,6 +19,7 @@ use App\Services\MessageService as M;
  */
 
 $liveMode ??= 'survey';
+$liveEmbedded ??= false;
 $themeMode = $liveMode === 'theme';
 
 $liveTexts = [
@@ -44,7 +47,9 @@ if ($themeMode) {
 }
 ?>
 <div class="lp-bar d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-light">
+<?php if (!$liveEmbedded): ?>
     <h1 class="h6 mb-0"><?= ff_e($themeMode ? M::get('live_preview.theme_title', 'Live-Vorschau Theme') : M::get('live_preview.title', 'Live-Vorschau')) ?> <code><?= ff_e($liveForm) ?></code></h1>
+<?php endif; ?>
     <span id="lp-status" class="badge text-bg-secondary" role="status"><?= ff_e($liveTexts['waiting']) ?></span>
     <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
 <?php if ($themeMode): ?>
@@ -56,8 +61,8 @@ if ($themeMode) {
             <?php endforeach; ?>
         </select>
 <?php else: ?>
-        <button type="button" class="btn btn-sm btn-outline-primary" id="lp-pick" aria-pressed="false"
-                title="<?= ff_e(M::get('live_preview.pick_help', 'Ein Klick in die Vorschau wählt das Element im Editor, statt das Formular auszufüllen. Ohne diesen Schalter: Alt + Klick.')) ?>"><?= ff_e(M::get('live_preview.pick', 'Auswählen')) ?></button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="lp-test" aria-pressed="false"
+                title="<?= ff_e(M::get('live_preview.test_help', 'Das Formular ausfüllen wie Besucher. Ohne diesen Schalter wählt ein Klick in die Vorschau das Element im Editor; beim Testen geht das mit Alt + Klick.')) ?>"><?= ff_e(M::get('live_preview.test', 'Testen')) ?></button>
         <div class="form-check form-switch mb-0">
             <input class="form-check-input" type="checkbox" role="switch" id="lp-invisible">
             <label class="form-check-label small" for="lp-invisible"

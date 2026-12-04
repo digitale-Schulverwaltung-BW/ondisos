@@ -1,8 +1,10 @@
 {
     "tab": {
-        "graphic": "Grafisch",
+        "preview": "Vorschau",
+        "graphic": "Struktur",
         "json": "JSON"
     },
+    "split": "Breite der Spalten (Pfeiltasten verschieben, Doppelklick stellt zurück)",
     "structure": "Aufbau",
     "tree_label": "Seiten und Elemente",
     "props_label": "Eigenschaften",
@@ -128,7 +130,9 @@
         "yes": "Ja",
         "no": "Nein"
     },
-    "select_hint": "Wählen Sie links das Formular, eine Seite oder ein Element aus. Hier bearbeiten Sie dann seine Eigenschaften.",
+    "select_hint": "Wählen Sie links das Formular, eine Seite oder ein Element aus.",
+    "select_hint_props": "Hier bearbeiten Sie dann seine Eigenschaften.",
+    "select_hint_order": "Zum Ändern der Reihenfolge der Elemente bitte in den Tab „Struktur“ wechseln und die Elemente dann mit der Maus verschieben.",
     "keys_hint": "Pfeiltasten: Auswahl · Alt + ↑/↓: verschieben, am Rand in die nächste Gruppe oder Seite · Alt + →: in die Gruppe darüber · Alt + ←: aus der Gruppe oder Antwort · Strg + D: duplizieren · Strg + Z: rückgängig · Entf: löschen · Enter: Eigenschaften · Esc: zurück zur Liste (auf dem Mac ⌘ statt Strg)",
     "drag_hint": "Mit der Maus: Elemente und Seiten ziehen. Auf eine Seite gezogen landet ein Element an deren Anfang, auf die Mitte einer Gruppe gezogen in der Gruppe.",
     "add_hint": "Neue Elemente erscheinen hinter dem gewählten Element, bei einer Seite oder Gruppe an deren Ende. Bausteine kommen auch hinter eine gewählte Gruppe, nicht hinein.",

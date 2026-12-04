@@ -132,10 +132,12 @@ if ($view === null) {
 }
 
 $editorText    = $postedText ?? $view['editor_text'];
-$builderConfig = sb_config($view, $report);
-// Live preview (AP4a): one window per tenant and form, so a second click brings the same window to the front.
+$builderConfig = sb_config($view, $report, true);
+// Live preview (AP4a): embedded in the tab "Vorschau" (embed=1), and as a window of its own: one per tenant and form, so a
+// second click brings the same window to the front.
 $livePreview = [
     'url'    => 'form_preview_live.php?form=' . urlencode($formKey),
+    'embed'  => 'form_preview_live.php?form=' . urlencode($formKey) . '&embed=1',
     'window' => 'ondisos-live-' . \App\Config\TenantContext::getTenantId() . '-' . $formKey,
     'form'   => $formKey,
 ];
@@ -154,7 +156,8 @@ require __DIR__ . '/../inc/header.php';
 
 <?php $assets = \App\Utils\AssetVersion::forPublic(); ?>
 <link href="<?= $assets->url('assets/survey-builder/builder.css') ?>" rel="stylesheet">
-<div class="container mt-4 mb-5" id="se-page">
+<?php // full width in every tab (also "JSON"), so the tabs do not jump when switching ?>
+<div class="container-fluid px-lg-4 mt-4 mb-5" id="se-page">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="forms.php"><?= ff_e(M::get('forms.title', 'Formulare')) ?></a></li>
@@ -191,8 +194,8 @@ require __DIR__ . '/../inc/header.php';
             <?php elseif ($view['draft'] === null && trim($view['editor_text']) === ''): ?>
                 <p class="mb-1"><?= ff_e(M::get('survey_editor.no_survey_yet', 'Noch keine Survey im Backend: Vorlage wählen oder leere Survey anlegen. Liegt für das Formular eine Datei im Frontend, gilt sie bis zur ersten Veröffentlichung.')) ?></p>
             <?php else: ?>
-                <p class="mb-1"><span class="badge text-bg-secondary"><?= ff_e(M::get('forms.source.file', 'Datei im Frontend')) ?></span>
-                    <?= ff_e(M::get('survey_editor.not_in_backend', 'Diese Survey ist noch nicht im Backend gespeichert: das Formular nutzt die Datei im Frontend. Mit der ersten Veröffentlichung übernimmt das Backend.')) ?></p>
+                <p class="mb-1"><span class="badge text-bg-secondary"><?= ff_e(M::get('forms.source.unpublished', 'Nicht veröffentlicht')) ?></span>
+                    <?= ff_e(M::get('survey_editor.not_in_backend', 'Diese Survey ist noch nicht veröffentlicht. Liegt für das Formular eine Datei im Frontend, gilt sie bis zur ersten Veröffentlichung.')) ?></p>
             <?php endif; ?>
             <?php if ($view['draft'] !== null): ?>
                 <p class="mb-0"><span class="badge text-bg-warning"><?= ff_e(M::get('forms.draft', 'Entwurf')) ?></span>

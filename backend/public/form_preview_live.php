@@ -1,9 +1,9 @@
 <?php
 // public/form_preview_live.php
-// Live preview of the survey editor (AP4a, docs/entwicklung/plans/PLAN-3.2.0.md): a window of its own, opened by the
-// "Live-Vorschau" button of form_survey.php. It shows the text in the editor as visitors would see it, unsaved, and follows
-// every change. Every text is checked by the server (form_preview_check.php) before the sandboxed frame
-// (form_preview_frame.php?live=1) renders it. Nothing is stored.
+// Live preview of the survey editor (AP4a, docs/entwicklung/plans/PLAN-3.2.0.md): embedded in the tab "Vorschau" of
+// form_survey.php (?embed=1, 3.2.3), or a window of its own, opened by its button "Eigenes Fenster". It shows the text in
+// the editor as visitors would see it, unsaved, and follows every change. Every text is checked by the server
+// (form_preview_check.php) before the sandboxed frame (form_preview_frame.php?live=1) renders it. Nothing is stored.
 
 declare(strict_types=1);
 
@@ -18,6 +18,7 @@ use App\Services\MessageService as M;
 use App\Utils\ContentSecurityPolicy;
 
 $formKey = is_string($_GET['form'] ?? null) ? $_GET['form'] : '';
+$embedded = ($_GET['embed'] ?? '') === '1'; // in the editor's tab "Vorschau" (3.2.3) instead of a window of its own
 
 ContentSecurityPolicy::send();
 header('Cache-Control: no-store');
@@ -37,7 +38,7 @@ if ($theme['status'] !== 'ok') {
     <?php $assets = \App\Utils\AssetVersion::forPublic(); ?>
     <link href="<?= $assets->url('assets/survey-builder/live-window.css') ?>" rel="stylesheet">
 </head>
-<body class="lp-body">
+<body class="lp-body<?= $embedded ? ' lp-embedded' : '' ?>">
 <?php if ($theme['status'] !== 'ok'): ?>
     <div class="alert alert-danger m-3"><?= ff_e($editorNoTenant
         ? M::get('forms.choose_tenant', 'Bitte oben rechts einen Tenant wählen: Formulare gehören immer zu genau einer Schule.')
@@ -49,6 +50,7 @@ if ($theme['status'] !== 'ok') {
     $liveCheckUrl     = 'form_preview_check.php';
     $liveCsrf         = csrf_token();
     $liveThemeMissing = !$theme['theme_from_backend'];
+    $liveEmbedded     = $embedded;
     require __DIR__ . '/../inc/live_preview_window.php';
     ?>
     <?= $assets->importMapTag(['assets/survey-builder'], \App\Utils\ContentSecurityPolicy::nonce()) ?>

@@ -64,8 +64,8 @@ projekt/
     │   ├── forms.php · form_edit.php   # Formular-Editor (3.1): Liste, anlegen, Konfiguration als HTML-Formular, Verlauf, löschen
     │   ├── form_pdf_preview.php · tenant_logo.php   # PDF-Vorschau mit Beispielangaben (GET gespeichert / POST aktuelle Formularwerte); Logo-Thumbnail
     │   ├── form_preview.php · form_preview_frame.php   # Vorschau (3.1): Entwurf/veröffentlichte Survey wie für Besucher, in einem per CSP sandboxed Frame (Markup: inc/preview_frame.php)
-    │   ├── form_preview_live.php · form_preview_check.php   # Live-Vorschau (3.2, eigenes Fenster, folgt dem Editor ohne Speichern; Markup: inc/live_preview_window.php) und ihre Prüfung ungespeicherter Texte (POST, JSON)
-    │   ├── form_survey.php             # Survey-Editor: Reiter Grafisch (3.2) und JSON, prüfen (mit Zeilen), Diff, Entwurf, veröffentlichen, wiederherstellen
+    │   ├── form_preview_live.php · form_preview_check.php   # Live-Vorschau (3.2; eingebettet mit ?embed=1 im Reiter Vorschau oder eigenes Fenster, folgt dem Editor ohne Speichern; Markup: inc/live_preview_window.php) und ihre Prüfung ungespeicherter Texte (POST, JSON)
+    │   ├── form_survey.php             # Survey-Editor: Reiter Vorschau und Struktur (grafisch, 3.2) und JSON, prüfen (mit Zeilen), Diff, Entwurf, veröffentlichen, wiederherstellen
     │   ├── themes.php · theme_edit.php # Theme-Editor (3.2.0b): Themes des Tenants mit nutzenden Formularen; Felder plus JSON, veröffentlichen (Sperre per SHA-256), Verlauf; beide Rollen
     │   ├── theme_preview_live.php · theme_preview_check.php   # Live-Vorschau des Theme-Editors (3.2.0b) und Prüfung ungespeicherter Themes (POST, JSON)
     │   ├── excel_export.php · bulk_actions.php · change_status.php
@@ -130,7 +130,7 @@ projekt/
 - `survey-builder/` (3.2): grafischer Editor.
   - Text und Modell: `json-doc.js`, `model.js`, `registry.js`, `names.js`, `history.js`, `text-bridge.js`.
   - Oberfläche: `ui.js`, `ui-props.js`, `conditions.js`, `dom.js`, `icons.js`, `app.js`, `builder.css`.
-  - Live-Vorschau: `live-targets.js`, `live-link.js`, `live-window.js`/`.css`.
+  - Live-Vorschau: `live-targets.js`, `live-link.js` (Editor-Seite, mehrere Vorschauen), `live-window.js`/`.css`; Spalten-Anfasser: `split.js`.
   - Tests stehen in `backend/tests/js`, die Browserprüfung in `tools/survey-builder-harness/`.
 - `theme-editor.js`, `theme-editor/` (3.2.0b): Felder über dem Theme-JSON.
   - `fields.js` ist reine Logik, getestet in `backend/tests/js/theme-fields.test.mjs`. Die Oberfläche steht in `ui.js`, das Markup in `inc/theme_fields.php`.

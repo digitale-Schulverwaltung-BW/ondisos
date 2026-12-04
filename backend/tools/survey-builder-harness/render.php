@@ -12,7 +12,8 @@ declare(strict_types=1);
  * function (inc/survey_builder.php); the scripts are the ones of the page, in the same order. <output-dir>/assets points
  * at backend/public/assets. An optional report file (the result of SurveyEditorController::check as JSON) shows findings.
  *
- * SB_LIVE=1 adds the live preview (AP4a): the "Live-Vorschau" button, live.html (the window, from inc/live_preview_window.php)
+ * SB_LIVE=1 adds the live preview (AP4a): the tab "Vorschau" (live.html?embed=1 in a frame, 3.2.3), the button "Eigenes
+ * Fenster", live.html (the window, from inc/live_preview_window.php)
  * and frame.html (the frame, from inc/preview_frame.php). The checks of the server (form_preview_check.php) and the
  * sandbox header of the frame come from the server of check.mjs (POST <dir>/check, CSRF token "harness-token").
  *
@@ -41,7 +42,8 @@ if (!is_string($surveyFile) || !is_string($outDir)) {
 $editorText = is_file($surveyFile) ? (string)file_get_contents($surveyFile) : '';
 $report = $reportFile !== null && is_file($reportFile) ? json_decode((string)file_get_contents($reportFile), true, 32, JSON_THROW_ON_ERROR) : null;
 $view = ['live' => ['fields' => ['question1', 'Name']], 'editor_text' => $editorText];
-$builderConfig = sb_config($view, $report);
+$live = getenv('SB_LIVE') === '1';
+$builderConfig = sb_config($view, $report, $live);
 
 if (!is_dir($outDir) && !mkdir($outDir, 0775, true)) {
     fwrite(STDERR, "Cannot create {$outDir}\n");
@@ -57,9 +59,8 @@ if (getenv('SB_THEME') === '1') {
     exit(0);
 }
 
-$live = getenv('SB_LIVE') === '1';
 if ($live) {
-    $livePreview = ['url' => 'live.html', 'window' => 'sb-live-harness', 'form' => 'harness'];
+    $livePreview = ['url' => 'live.html', 'embed' => 'live.html?embed=1', 'window' => 'sb-live-harness', 'form' => 'harness'];
 }
 
 ob_start();
@@ -117,7 +118,7 @@ file_put_contents(rtrim($outDir, '/') . '/index.html', <<<HTML
 </head>
 <body style="padding-top: 1rem">
 <link href="assets/survey-builder/builder.css" rel="stylesheet">
-<div class="container mt-4 mb-5" id="se-page">
+<div class="container-fluid px-lg-4 mt-4 mb-5" id="se-page">
 <form method="post" action="#submitted" id="survey-form">
 {$tabs}
 <div class="d-flex flex-wrap gap-2 mb-4">

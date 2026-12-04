@@ -41,12 +41,12 @@ Ein Formular besteht aus zwei Teilen:
 
 Beides pflegen Schul-Admins im Backend unter **Formulare**. Surveys und Themes liegen in der Datenbank (pro Schule), das Frontend holt sie zusammen mit der Konfiguration vom Backend.
 
-Die Survey bearbeiten Sie im **Survey-Editor** des Backends. Er hat zwei Reiter, die denselben Text bearbeiten:
+Die Survey bearbeiten Sie im **Survey-Editor** des Backends. Er hat drei Reiter, die denselben Text bearbeiten:
 
-- **Grafisch:** Seiten und Fragen anlegen, Eigenschaften und Antworten ändern, verschieben, Vorlagen und Bausteine nutzen, ohne JSON zu schreiben ([Der grafische Editor](#der-grafische-editor)).
+- **Vorschau** und **Struktur** bilden den grafischen Editor: rechts die Eigenschaften des gewählten Elements, links das Formular, wie Besucher es sehen (**Vorschau**), oder der Aufbau als Baum (**Struktur**). Hier legen Sie Seiten und Fragen an, ändern Eigenschaften und Antworten, verschieben, nutzen Vorlagen und Bausteine, ohne JSON zu schreiben ([Der grafische Editor](#der-grafische-editor)).
 - **JSON:** der vollständige Text, für alles, was die grafische Ansicht nicht anbietet, und zum Einfügen von JSON aus anderen Werkzeugen ([JSON und SurveyJS Creator](#json-und-surveyjs-creator)).
 
-Eine Änderung im einen Reiter steht sofort im anderen. Gespeichert und veröffentlicht wird für beide gemeinsam.
+Eine Änderung in einem Reiter steht sofort in den anderen. Gespeichert und veröffentlicht wird für beide gemeinsam.
 
 ![Liste der Formulare mit Schul-Logo und Farbe der PDF-Bestätigungen](../img/backend-formulare.png)
 
@@ -87,16 +87,16 @@ Empfänger-Adressen und Logo werden dabei nie kopiert.
 
 ### Bestehendes Formular ändern
 
-1. **Formulare** öffnen und beim Formular **Survey bearbeiten** wählen. Im Editor steht die veröffentlichte Fassung (oder, falls vorhanden, Ihr gespeicherter Entwurf). Er öffnet im Reiter **Grafisch**;
-   hatte die letzte Prüfung Fehler, im Reiter **JSON**, weil die Fehler dort auf Zeilen zeigen.
-2. Ändern, grafisch oder im JSON. Die **Live-Vorschau ↗** zeigt jede Änderung sofort, ohne Speichern ([Live-Vorschau](#live-vorschau)).
+1. **Formulare** öffnen und beim Formular **Survey bearbeiten** wählen. Im Editor steht die veröffentlichte Fassung (oder, falls vorhanden, Ihr gespeicherter Entwurf). Er öffnet im Reiter **Vorschau**;
+   eine leere Survey im Reiter **Struktur** (mit den Vorlagen), und hatte die letzte Prüfung Fehler, im Reiter **JSON**, weil die Fehler dort auf Zeilen zeigen.
+2. Ändern, grafisch oder im JSON. Die Vorschau zeigt jede Änderung sofort, ohne Speichern ([Live-Vorschau](#live-vorschau)).
 3. **Prüfen**: Was die Prüfung meldet, steht [unten](#was-prüfen-meldet); gespeichert oder veröffentlicht wird dabei nichts. Im grafischen Editor stehen die Meldungen auch am betroffenen Element.
 4. **Entwurf speichern** (oder **Entwurf speichern & Vorschau**): Das veröffentlichte Formular bleibt unverändert. Pro Formular gibt es höchstens einen Entwurf; **Entwurf verwerfen** löscht ihn (nach Rückfrage).
-5. **Vorschau** ansehen (siehe unten), danach **Veröffentlichen** (nach einer Rückfrage, denn die Änderung gilt sofort für alle Besucher). Unter dem Knopf lassen sich eine
+5. Mit dem Knopf **Vorschau** unter dem Editor die gespeicherte Fassung ansehen ([Vorschau](#vorschau)), danach **Veröffentlichen** (nach einer Rückfrage, denn die Änderung gilt sofort für alle Besucher). Unter dem Knopf lassen sich eine
    **Neue Formular-Version** (optional; leer lassen = unverändert) und eine **Anmerkung für den Verlauf** (optional) eintragen. Die Formular-Version wird mit jeder Anmeldung gespeichert,
    so lässt sich später nachvollziehen, nach welchem Stand ausgefüllt wurde.
 
-![Survey-Editor im Reiter „Grafisch“: links der Aufbau mit Seiten und Feldern, rechts die Eigenschaften des gewählten Feldes](../img/backend-survey-editor.png)
+![Survey-Editor im Reiter „Vorschau“: links das Formular, wie Besucher es sehen, rechts die Eigenschaften des gewählten Feldes](../img/backend-survey-editor.png)
 
 Wurde die Survey zwischenzeitlich von jemand anderem veröffentlicht, bleibt Ihr Entwurf gespeichert, wird aber nicht veröffentlicht. Der Editor weist darauf hin und zeigt den Unterschied; nach der Prüfung lässt sich erneut veröffentlichen.
 
@@ -114,7 +114,7 @@ Wer Felder umbenennt (z. B. um für ASV passende Namen zu bekommen), sollte den 
 
 ### Vorschau
 
-Die **Vorschau** (Button im Survey-Editor) zeigt Entwurf oder veröffentlichte Fassung so, wie Besucher das Formular sehen. Oben schalten Sie zwischen **Entwurf** und **Veröffentlicht** um
+Die **Vorschau** (Knopf unter dem Editor, nicht der Reiter) zeigt Entwurf oder veröffentlichte Fassung so, wie Besucher das Formular sehen. Oben schalten Sie zwischen **Entwurf** und **Veröffentlicht** um
 und wählen die Breite **Handy**, **Tablet** oder **Desktop**. Ein gelber Hinweis nennt, welche Fassung gezeigt wird („Gezeigt wird der Entwurf. Besucher sehen noch die veröffentlichte Fassung.“).
 Über dem Formular wählen Sie jede Seite direkt aus (‹ Seitenauswahl ›), auch die Startseite; Pflichtfelder werden dabei nicht geprüft, Sie müssen also nicht erst alles ausfüllen.
 Die Knöpfe des Formulars selbst prüfen wie bei Besuchern.
@@ -124,12 +124,16 @@ Eingaben werden nicht gespeichert, „Abschicken“ sendet nichts. Die Vorschau 
 
 ### Live-Vorschau
 
-Der Knopf **Live-Vorschau ↗** rechts über dem Editor öffnet das Formular in einem eigenen Fenster. Es zeigt den Stand im Editor, auch **ohne Speichern**, und folgt jeder Änderung nach einem kurzen Moment:
-grafisch, im Tab „JSON“ und beim Rückgängigmachen. Ihre Eingaben in der Vorschau und die gewählte Seite bleiben dabei stehen.
-Mit großem Bildschirm legen Sie das Fenster neben den Editor; ein zweiter Klick auf den Knopf holt es wieder nach vorn.
+Der Reiter **Vorschau** zeigt links das Formular, rechts die Eigenschaften des gewählten Elements. Die Vorschau zeigt den Stand im Editor, auch **ohne Speichern**, und folgt jeder Änderung nach einem kurzen Moment:
+in den Eigenschaften, im Reiter „Struktur“, im Reiter „JSON“ und beim Rückgängigmachen. Ihre Eingaben in der Vorschau und die gewählte Seite bleiben dabei stehen.
 
-- **Vom Editor zur Vorschau:** Wählen Sie im Aufbau ein Element, springt die Vorschau auf seine Seite und hebt es kurz mit einem Rahmen hervor.
-- **Von der Vorschau zum Editor:** Mit dem Schalter **Auswählen** (oder mit gedrückter Alt-Taste) wählt ein Klick in die Vorschau das Element im Aufbau, statt das Formular auszufüllen. Das gilt für Fragen, Gruppen, Seiten und Antworten mit Fragen.
+Die Grenze zwischen den Spalten verschieben Sie mit dem **Anfasser** dazwischen (ziehen, oder anklicken und Pfeiltasten; ein Doppelklick stellt die Vorgabe wieder her). Vorschau und Struktur merken sich ihre Breite getrennt, in diesem Browser.
+
+Der Knopf rechts über dem Editor öffnet die Vorschau zusätzlich in einem **eigenen Fenster** (im Reiter „Vorschau“ heißt er **Eigenes Fenster ↗**, in den anderen **Live-Vorschau ↗**), etwa für einen zweiten Bildschirm; ein zweiter Klick holt das Fenster wieder nach vorn. Das Fenster funktioniert wie die eingebettete Vorschau.
+
+- **Von der Vorschau zum Editor:** Ein Klick in die Vorschau wählt das Element und zeigt rechts seine Eigenschaften. Das gilt für Fragen, Gruppen, Seiten und Antworten mit Fragen.
+- **Testen:** Mit diesem Schalter füllen Sie das Formular aus wie Besucher, um Bedingungen und Seitenwechsel auszuprobieren. Auswählen geht dann mit gedrückter Alt-Taste und Klick.
+- **Vom Editor zur Vorschau:** Wählen Sie ein Element (etwa im Reiter „Struktur“ oder nach *Element hinzufügen*), springt die Vorschau auf seine Seite und hebt es kurz mit einem Rahmen hervor.
 - **Ausgeblendete zeigen:** Elemente, deren Bedingung gerade nicht erfüllt ist, erscheinen dann trotzdem (blass). Ebenso die Fragen in Antworten, die nicht gewählt sind: Jede Antwort mit Fragen ist dann aufgeklappt. Ohne den Schalter prüfen Sie Bedingungen durch Ausfüllen.
 - Die Vorschau zeigt nur, was die Prüfung des Servers erlaubt. Ist der Text gerade kein gültiges JSON oder lehnt die Prüfung ihn ab, bleibt der letzte gute Stand stehen und ein gelber Hinweis nennt den Grund.
 
@@ -147,16 +151,16 @@ als „Wiederhergestellt aus Revision #…“, nichts geht verloren. Die Konfigu
 
 ## Der grafische Editor
 
-Der Reiter **Grafisch** im Survey-Editor zeigt die Survey als Baum und ändert nur die Stelle im Text, die Sie bearbeiten. Alles andere bleibt Zeichen für Zeichen, wie es war,
+Die Reiter **Vorschau** und **Struktur** im Survey-Editor zeigen die Survey als Formular oder als Baum und ändert nur die Stelle im Text, die Sie bearbeiten. Alles andere bleibt Zeichen für Zeichen, wie es war,
 auch Einstellungen, die die grafische Ansicht nicht kennt. Der Verlauf zeigt deshalb nur Ihre tatsächlichen Änderungen.
 
 ### Aufbau und Eigenschaften
 
-Links steht der **Aufbau**: oben die Zeile **Formular** (Einstellungen der ganzen Survey), darunter die Seiten mit ihren Gruppen und Elementen, jeweils mit Titel und einem Symbol für den Typ (dasselbe wie im Menü *Element hinzufügen*; den Namen des Typs zeigt der Tooltip und, nach dem Anklicken, die Überschrift rechts).
+Im Reiter **Struktur** steht links der **Aufbau**: oben die Zeile **Formular** (Einstellungen der ganzen Survey), darunter die Seiten mit ihren Gruppen und Elementen, jeweils mit Titel und einem Symbol für den Typ (dasselbe wie im Menü *Element hinzufügen*; den Namen des Typs zeigt der Tooltip und, nach dem Anklicken, die Überschrift rechts).
 Pflichtfelder tragen ein Sternchen hinter dem Typ. Seiten und Gruppen lassen sich auf- und zuklappen. Ein Element mit einer Meldung der letzten Prüfung ist markiert;
 nach einer Änderung gelten die Meldungen als veraltet, bis Sie erneut prüfen.
 
-Rechts stehen die **Eigenschaften** des gewählten Elements, je eine Zeile mit Bezeichnung und Eingabe. Beim Öffnen ist noch nichts gewählt; dann steht dort nur ein Hinweis, bis Sie links etwas anklicken (oder im Aufbau eine Pfeiltaste drücken). Was eine Eigenschaft bewirkt, erklärt das **(i)** dahinter
+Rechts stehen die **Eigenschaften** des gewählten Elements, je eine Zeile mit Bezeichnung und Eingabe. Beim Öffnen ist noch nichts gewählt; dann steht dort nur ein Hinweis, bis Sie links etwas anklicken (im Aufbau auch mit einer Pfeiltaste). Was eine Eigenschaft bewirkt, erklärt das **(i)** dahinter
 (Maus darüber; ein Klick hält die Erklärung offen). **Pflichtfeld** sitzt als Schalter neben der Überschrift. Selten gebrauchte Eigenschaften stehen in den Abschnitten
 **Darstellung** sowie **Bedingungen und Berechnung**; sie klappen von selbst auf, wenn dort etwas eingetragen ist.
 

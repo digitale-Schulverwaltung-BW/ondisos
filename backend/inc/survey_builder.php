@@ -17,9 +17,10 @@ use App\Services\MessageService as M;
 /**
  * @param array<string,mixed> $view   SurveyEditorController::load()
  * @param array<string,mixed>|null $report SurveyEditorController::check() of the text shown, if any
+ * @param bool $withPreview the page embeds the live preview (tab "Vorschau"); without it the builder starts in "Struktur"
  * @return array<string,mixed>
  */
-function sb_config(array $view, ?array $report): array
+function sb_config(array $view, ?array $report, bool $withPreview = false): array
 {
     return [
         'rules'    => SurveyBuilderRules::toArray(),
@@ -31,9 +32,24 @@ function sb_config(array $view, ?array $report): array
         'blocks'   => sb_blocks(),
         // templates and examples (AP6): only an empty editor offers them (they are large: the examples are whole surveys)
         'templates' => ($view['editor_text'] ?? '') === '' ? sb_templates() : [],
-        // JSON errors point at lines, which only the JSON tab shows
-        'startTab' => ($report !== null && !$report['valid']) ? 'json' : 'graphic',
+        'startTab' => sb_start_tab($view, $report, $withPreview),
     ];
+}
+
+/**
+ * The tab the editor opens with: "JSON" after a check with errors (they point at lines, which only the JSON tab shows),
+ * "Struktur" for an empty survey (the preview would show nothing; the builder offers the templates), otherwise "Vorschau".
+ *
+ * @param array<string,mixed> $view
+ * @param array<string,mixed>|null $report
+ * @return 'json'|'graphic'|'preview'
+ */
+function sb_start_tab(array $view, ?array $report, bool $withPreview): string
+{
+    if ($report !== null && !$report['valid']) {
+        return 'json';
+    }
+    return $withPreview && trim((string)($view['editor_text'] ?? '')) !== '' ? 'preview' : 'graphic';
 }
 
 /**

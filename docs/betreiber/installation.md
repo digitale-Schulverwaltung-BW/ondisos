@@ -157,7 +157,7 @@ docker compose exec backend php import-surveys.php /tmp/surveys        # Option 
 ```
 
 Der Container sieht das Verzeichnis `frontend/` nicht, deshalb kommt die Konfiguration über STDIN (`-T` ist nötig) und das Verzeichnis als Kopie. Beide Skripte fügen nur hinzu
-und **überschreiben nie** Vorhandenes; sie sind wiederholbar. Danach steht unter *Formulare* in der Spalte *Survey* „Backend“ statt „Datei im Frontend“, und `forms-config.php`
+und **überschreiben nie** Vorhandenes; sie sind wiederholbar. Danach steht unter *Formulare* in der Spalte *Survey* „Backend“ statt „Nicht veröffentlicht“, und `forms-config.php`
 lässt sich löschen. Ablauf beim Umstieg von 2.x: [MIGRATION-3.0.md](MIGRATION-3.0.md).
 
 ## Weiter

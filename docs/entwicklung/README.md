@@ -13,8 +13,8 @@ die Projektübersicht in der [README](../../README.md). Die Arbeitsregeln für K
 - **Signierte API:** Das Frontend authentifiziert sich pro Tenant mit HMAC-SHA256 (`X-Signature`) und nennt den Tenant per `?tenant=<slug>`. Der Slug adressiert, die Signatur autorisiert. Das Secret (`tenants.api_secret`) bleibt serverseitig.
 - **Formular-Konfiguration in der Datenbank** (`form_configs`); das Frontend holt sie per `GET /api/form-config.php` (mit `?with=survey` samt veröffentlichter Survey und Theme, ETag, Cache, Stale-if-error).
 - **Formulare im Backend pflegen (3.1):** Konfiguration als HTML-Formular, Survey-Editor (bearbeiten → prüfen → Entwurf → Vorschau → veröffentlichen, mit Verlauf). Surveys und Themes liegen in `form_resources`; `frontend/surveys/` ist Fallback und Importquelle.
-- **Grafischer Survey-Editor (3.2):** Reiter *Grafisch* und *JSON* bearbeiten denselben Text; der Text bleibt die einzige Wahrheit, Änderungen treffen nur die bearbeitete Stelle (`backend/public/assets/survey-builder/`).
-  Dazu Live-Vorschau im eigenen Fenster, Hilfe bei Bedingungen, Vorlagen und Bausteine mit ASV-Feldnamen (`backend/resources/survey-templates/`).
+- **Grafischer Survey-Editor (3.2):** Reiter *Vorschau*, *Struktur* und *JSON* bearbeiten denselben Text; der Text bleibt die einzige Wahrheit, Änderungen treffen nur die bearbeitete Stelle (`backend/public/assets/survey-builder/`).
+  Dazu die Live-Vorschau (eingebettet im Reiter *Vorschau* und als eigenes Fenster), Hilfe bei Bedingungen, Vorlagen und Bausteine mit ASV-Feldnamen (`backend/resources/survey-templates/`).
   Markenregel: Der Editor trägt keinen SurveyJS-Namen; die SurveyJS Form Library (MIT) zeigt die Formulare an, der SurveyJS Creator (proprietär) ist **nicht** Teil von Ondisos ([SURVEYJS.md](../redaktion/SURVEYJS.md#json-und-surveyjs-creator)).
   Das Theme (Farben, Schrift) ändern beide Admin-Rollen unter *Formulare → Design* (`themes.php`, `theme_edit.php`; Felder plus JSON, kein Entwurf; 3.2.0b).
 

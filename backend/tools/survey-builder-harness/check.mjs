@@ -181,6 +181,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     });
     check('gs: on opening nothing is selected and the properties side explains itself, centered',
         empty.selected === 0 && !empty.heading && /Eigenschaften/.test(empty.text) && empty.stretched && empty.centered, JSON.stringify(empty));
+    check('gs: in the tab "Struktur" the hint does not send to that tab', !(await p.locator('.sb-props-empty .sb-hint-order').isVisible()));
     await p.locator('.sb-item').first().focus();
     await p.keyboard.press('ArrowDown');
     check('gs: with nothing selected, ArrowDown selects the first row', (await selectedIndex(p)) === 0 && !(await p.locator('.sb-props-empty').count()));
@@ -281,7 +282,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     await p.click('#se-tab-json');
     await p.waitForTimeout(500);
     const withChange = await text(p);
-    check('gs: the code editor holds the builder text and the page is narrow again', (await p.evaluate(() => window.OndisosSurveyEditor.last.view.state.doc.toString())) === withChange && !(await p.$eval('#se-page', (e) => e.className)).includes('container-fluid'));
+    check('gs: the code editor holds the builder text and the page keeps its width (the tabs do not jump)', (await p.evaluate(() => window.OndisosSurveyEditor.last.view.state.doc.toString())) === withChange && (await p.$eval('#se-page', (e) => e.className)).includes('container-fluid'));
     await p.evaluate(() => window.OndisosSurveyEditor.last.view.focus());
     await p.keyboard.press('ControlOrMeta+z');
     await p.waitForTimeout(200);
@@ -827,6 +828,9 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     check('templates: the builder shows its pages, the choice is gone, the announcement names it',
         (await p.locator('.sb-page').count()) === JSON.parse(chosen.text).pages.length && (await p.locator('.sb-templates').count()) === 0
         && /Vorlage übernommen: Schüleranmeldung/.test(await p.textContent('[aria-live]')));
+    check('templates: after a choice nothing is selected, as on opening; the properties side shows the hint',
+        (await p.locator('.sb-item.sb-selected').count()) === 0 && (await p.locator('.sb-props-empty').isVisible())
+        && await p.evaluate(() => document.activeElement?.classList.contains('sb-item')));
     const verdict = serverSays(await text(p));
     check('templates: the server accepts it; the only warning is the placeholder link to the privacy statement',
         verdict.valid && verdict.warnings.length > 0 && verdict.warnings.every((w) => /Platzhalter-Adresse/.test(w.message)), JSON.stringify(verdict.warnings).slice(0, 200));
@@ -967,6 +971,113 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     await context.close();
 }
 
+// ---- 3.2.3: live preview embedded in the tab "Vorschau", the handle between the columns ----------------------------
+{
+    const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+    const problems = [];
+    const p = await context.newPage();
+    p.on('console', (m) => { if (m.type() === 'error' || /content security policy|refused to/i.test(m.text())) { problems.push(m.text().slice(0, 200)); } });
+    p.on('pageerror', (e) => problems.push(`pageerror: ${e.message.slice(0, 200)}`));
+    await p.goto(`${base}/live/index.html`);
+    await p.waitForTimeout(2500);
+    const E = p.frameLocator('.sb-preview-frame').frameLocator('#lp-frame');
+    const embedWin = () => p.frames().find((f) => /live\.html\?embed=1$/.test(f.url()));
+    const embedFrame = () => p.frames().find((f) => f.url().endsWith('frame.html'));
+    const selectedPath = () => p.evaluate(() => JSON.stringify(window.OndisosBuilder.getState().selected));
+
+    check('embed: a survey opens in the tab "Vorschau": preview left, properties right, tree hidden',
+        await p.$eval('#se-tab-preview', (e) => e.classList.contains('active')) && await p.locator('.sb-preview-frame').isVisible()
+        && !(await p.locator('.sb-tree').isVisible()) && await p.locator('.sb-props-col').isVisible());
+    check('embed: the embedded preview connects and renders the text', (await embedWin().textContent('#lp-status')).includes('Verbunden') && await E.locator('[data-name="inner"]').count() === 1);
+    check('embed: nothing selected: the hint, bold first line, and in this tab how to change the order',
+        (await p.locator('.sb-props-empty strong').count()) === 1 && await p.locator('.sb-props-empty .sb-hint-order').isVisible()
+        && /Tab „Struktur“/.test(await p.textContent('.sb-props-empty')));
+    check('embed: next to the embedded preview the window button is "Eigenes Fenster"', (await p.textContent('#se-live-preview')).includes('Eigenes Fenster'));
+
+    // a click selects (no switch needed); "Testen" fills in, Alt + click still selects
+    await E.locator('[data-name="inner"] .sd-question__title').click();
+    await p.waitForTimeout(400);
+    check('embed: a plain click in the preview selects the element and shows its properties, without answering',
+        (await selectedPath()) === JSON.stringify(['pages', 0, 'elements', 1, 'elements', 0]) && (await p.inputValue('[data-prop="title"] input')) === 'Innen'
+        && await embedFrame().evaluate(() => window.__preview.survey.data.inner) === undefined);
+    const title = p.locator('[data-prop="title"] input');
+    await title.fill('Innen (geändert)');
+    await title.press('Enter');
+    await p.waitForTimeout(1200);
+    check('embed: a change in the properties shows in the preview next to them', (await E.locator('[data-name="inner"] .sd-question__title').textContent()).includes('(geändert)'));
+    await embedWin().click('#lp-test');
+    await E.locator('[data-name="form"] .sd-item__control-label', { hasText: 'tz' }).click();
+    await p.waitForTimeout(400);
+    check('embed: with "Testen" a click answers the form and selects nothing',
+        await embedFrame().evaluate(() => window.__preview.survey.data.form) === 'tz' && (await selectedPath()) === JSON.stringify(['pages', 0, 'elements', 1, 'elements', 0]));
+    await E.locator('.sd-page__title').click({ modifiers: ['Alt'] });
+    await p.waitForTimeout(400);
+    check('embed: while testing, Alt + click still selects', (await selectedPath()) === JSON.stringify(['pages', 0]));
+
+    // the handle: drag, keys, double click, stored per view
+    const split = () => p.$eval('.sb-main', (e) => parseFloat(e.style.getPropertyValue('--sb-split')));
+    const leftWidth = () => p.$eval('.sb-left', (e) => e.getBoundingClientRect().width);
+    const before = await split();
+    const wideBefore = await leftWidth();
+    const box = await p.locator('.sb-split').boundingBox();
+    const main = await p.locator('.sb-main').boundingBox();
+    await p.mouse.move(box.x + box.width / 2, box.y + 100);
+    await p.mouse.down();
+    await p.mouse.move(main.x + main.width * 0.4, box.y + 120, { steps: 8 }); // across the preview frame
+    await p.mouse.move(main.x + main.width * 0.35, box.y + 120, { steps: 4 });
+    await p.mouse.up();
+    const dragged = await split();
+    check('embed: dragging the handle (across the preview) makes the left column narrower',
+        before === 55 && Math.abs(dragged - 35) < 1.5 && (await leftWidth()) < wideBefore - 150, `${before} → ${dragged}`);
+    await p.focus('.sb-split');
+    await p.keyboard.press('ArrowRight');
+    check('embed: the arrow keys move the handle', Math.abs((await split()) - (dragged + 2)) < 0.01 && (await p.getAttribute('.sb-split', 'aria-valuenow')) === String(Math.round(dragged + 2)));
+    const stored = await split();
+    await p.click('#se-tab-graphic');
+    await p.waitForTimeout(300);
+    check('embed: "Struktur" shows the tree in place of the preview, with its own width', await p.locator('.sb-tree').isVisible() && !(await p.locator('.sb-preview-frame').isVisible()) && (await split()) === 42);
+    check('embed: in "Struktur" the window button is "Live-Vorschau"', (await p.textContent('#se-live-preview')).includes('Live-Vorschau'));
+    await p.click('#se-tab-preview');
+    await p.waitForTimeout(300);
+    check('embed: back in "Vorschau" its width is the one set before', (await split()) === stored);
+    await p.reload();
+    await p.waitForTimeout(2500);
+    check('embed: the width is kept after reloading', (await split()) === stored);
+    await p.dblclick('.sb-split');
+    check('embed: a double click on the handle goes back to the default', (await split()) === 55);
+
+    // hidden, the embedded preview gets no texts (no checks on the server for nobody); shown again, it catches up
+    await p.click('#se-tab-graphic');
+    await p.waitForTimeout(500);
+    const checksHidden = liveChecks;
+    await p.locator(".sb-item[data-path='[\"pages\",1,\"elements\",0]']").click();
+    await title.fill('Später (versteckt)');
+    await title.press('Enter');
+    await p.waitForTimeout(1200);
+    const whileHidden = liveChecks - checksHidden;
+    await p.click('#se-tab-preview');
+    await p.waitForTimeout(1500);
+    check('embed: while "Struktur" is shown the preview is not sent texts; back in "Vorschau" it shows the change and the selected element',
+        whileHidden === 0 && liveChecks === checksHidden + 1 && await embedFrame().evaluate(() => window.__preview.survey.currentPage?.name) === 'p2'
+        && (await E.locator('[data-name="later"] .sd-question__title').textContent()).includes('(versteckt)'), `${whileHidden} ${liveChecks - checksHidden}`);
+
+    // the JSON tab leaves the builder; coming back goes to the tab clicked
+    await p.click('#se-tab-json');
+    await p.waitForTimeout(300);
+    check('embed: in "JSON" the window button is "Live-Vorschau"', (await p.textContent('#se-live-preview')).includes('Live-Vorschau'));
+    await p.click('#se-tab-preview');
+    await p.waitForTimeout(500);
+    check('embed: from "JSON" back to "Vorschau"', await p.locator('.sb-preview-frame').isVisible() && await p.locator('.sb-props-col').isVisible());
+
+    await p.setViewportSize({ width: 800, height: 1000 });
+    await p.waitForTimeout(200);
+    check('embed: on a narrow screen the columns stack and the handle is hidden', !(await p.locator('.sb-split').isVisible()));
+    await p.setViewportSize({ width: 1400, height: 1000 });
+    check('embed: no console errors and no CSP violation', problems.length === 0, problems.join(' | '));
+    if (shots) { await p.screenshot({ path: join(shots, 'embed.png') }); }
+    await context.close();
+}
+
 // ---- AP4a: live preview in its own window --------------------------------------------------------------------------
 {
     const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
@@ -980,7 +1091,8 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     watch(p, 'editor');
     await p.goto(`${base}/live/index.html`);
     await p.waitForTimeout(900);
-    check('live: the editor shows the "Live-Vorschau" button', await p.locator('#se-live-preview').isVisible());
+    await p.click('#se-tab-graphic'); // the tree; the embedded preview, hidden, gets no texts
+    check('live: the editor shows the button "Live-Vorschau"', await p.locator('#se-live-preview').isVisible());
     const [win] = await Promise.all([p.waitForEvent('popup'), p.click('#se-live-preview')]);
     watch(win, 'window');
     await win.waitForLoadState();
@@ -998,7 +1110,8 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
         (await win.textContent('#lp-status')).includes('Verbunden') && await F.locator('[data-name="inner"]').count() === 1 && await F.locator('[data-name="cond"]').count() === 0);
     check('live: the frame has no origin of its own (sandbox)', await frame().evaluate(() => window.origin) === 'null');
 
-    // answers and page stay when the text changes
+    // answers and page stay when the text changes ("Testen": clicks fill in)
+    await win.click('#lp-test');
     await F.locator('[data-name="inner"] input').fill('Eingabe');
     await F.locator('[data-name="inner"] input').press('Tab');
     await F.locator('#preview-next').click();
@@ -1037,8 +1150,8 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     check('live: adding, moving and undoing arrive in the preview', added === before + 1 && order.length === 4 && order[3] === 'cond' && await count() === before && (await text(p)).trim() === original.trim().replace('"Später"', '"Später (live)"'),
         `${before}/${added}/${await count()} ${order.join(',')}`);
 
-    // preview → tree: picking mode and Alt + click
-    await win.click('#lp-pick');
+    // preview → tree: a click selects (without "Testen"), Alt + click while testing
+    await win.click('#lp-test');
     await F.locator('[data-name="inner"] .sd-question__title').click();
     await p.waitForTimeout(400);
     const pickedInner = await selected();
@@ -1056,7 +1169,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
         && pickedChoice === JSON.stringify(['pages', 0, 'elements', 0, 'choices', 0]) && pickedPage === JSON.stringify(['pages', 0]),
         [pickedInner, pickedPanel, pickedChoice, pickedPage].join(' '));
     check('live: picking does not answer the form', await frame().evaluate(() => window.__preview.survey.data.form) === undefined);
-    await win.click('#lp-pick');
+    await win.click('#lp-test');
     await F.locator('[data-name="form"] .sd-item__control-label', { hasText: 'tz' }).click({ modifiers: ['Alt'] });
     await p.waitForTimeout(400);
     check('live: Alt + click on a plain answer selects its question, without answering', (await selected()) === JSON.stringify(['pages', 0, 'elements', 0]) && await frame().evaluate(() => window.__preview.survey.data.form) === undefined);
@@ -1117,6 +1230,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     await p.click('#se-tab-graphic');
     await p.reload();
     await p.waitForTimeout(2500);
+    await p.click('#se-tab-graphic'); // a survey opens in "Vorschau"
     await row(['pages', 1, 'elements', 0]).click();
     await win.waitForTimeout(900);
     check('live: after reloading the editor the window is connected again and follows the selection', (await win.textContent('#lp-status')).includes('Verbunden') && (await pageName()) === 'p2' && await F.locator('[data-name="later"].lp-flash').count() === 1);
@@ -1160,7 +1274,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
         (await win.textContent('#lp-status')).includes('Verbunden') && await F.locator('[data-name="vorname"]').count() === 1 && (await brand()) === 'rgba(0, 115, 165, 1)', await brand());
     check('theme: the frame has no origin of its own (sandbox)', await frame().evaluate(() => window.origin) === 'null');
     check('theme: picking and "show hidden" are not offered; a form without survey cannot be chosen',
-        await win.locator('#lp-pick').count() === 0 && await win.locator('#lp-invisible').count() === 0 && await win.locator('#lp-form option[value="ohne"]').isDisabled());
+        await win.locator('#lp-test').count() === 0 && await win.locator('#lp-invisible').count() === 0 && await win.locator('#lp-form option[value="ohne"]').isDisabled());
 
     // a colour change follows without saving; page and answers stay
     await F.locator('[data-name="vorname"] input').fill('Ada');

@@ -1,4 +1,5 @@
-// Live preview window (AP4a, form_preview_live.php): between the editor (window.opener) and the sandboxed frame.
+// Live preview window (AP4a, form_preview_live.php): between the editor and the sandboxed frame. The editor is the
+// window that opened this one (window.opener), or, embedded in the editor's tab "Vorschau" (3.2.3, ?embed=1), the parent.
 //
 //   editor ──text──▶ window ──check──▶ server (form_preview_check.php)
 //                    window ──render─▶ frame          only texts the server accepted, exactly as checked
@@ -6,8 +7,11 @@
 //   frame  ──pick──▶ window ──pick───▶ editor
 //
 // The window says hello to the editor every HELLO ms (with an id of this page load), so an editor that was reloaded finds
-// it again, and it can tell when the editor is gone. Messages are accepted from the opener only if it is of the same
+// it again, and it can tell when the editor is gone. Messages are accepted from the editor only if it is of the same
 // origin, from the frame only if they come from the frame's window; both carry the protocol name and version.
+//
+// Clicks in the preview select the element in the editor; the switch "Testen" (#lp-test, 3.2.3) fills in the form
+// instead, as visitors do (Alt + click still selects).
 // Unreadable text is not sent to the server (typing in the JSON tab); the last good state stays on screen with a notice.
 //
 // Theme mode (3.2.0b AP3, theme_preview_live.php, config.mode = 'theme'): the editor is the theme editor and config.form is
@@ -26,7 +30,7 @@ const texts = config.texts ?? {};
 const frame = document.getElementById('lp-frame');
 const status = document.getElementById('lp-status');
 const notice = document.getElementById('lp-notice');
-const pickButton = document.getElementById('lp-pick');
+const testButton = document.getElementById('lp-test');
 const invisible = document.getElementById('lp-invisible');
 const session = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
@@ -70,14 +74,20 @@ const toFrame = (type, payload = {}) => {
     // The frame is sandboxed (opaque origin): it cannot be addressed by origin. Only this window holds a reference to it.
     if (frame.contentWindow) { frame.contentWindow.postMessage(message(type, payload), '*'); }
 };
+/** The editor: the window that opened this one, or the page this one is embedded in. */
+function editorWindow() {
+    if (window.opener) { return window.opener; }
+    return window.parent !== window ? window.parent : null;
+}
 const toEditor = (type, payload = {}) => {
-    const editor = window.opener;
+    const editor = editorWindow();
     if (editor && !editor.closed) { editor.postMessage(message(type, payload), location.origin); }
 };
 
+const testing = () => testButton?.getAttribute('aria-pressed') === 'true';
 function sendOptions() {
     if (themeMode) { return; }
-    toFrame('options', { pick: pickButton.getAttribute('aria-pressed') === 'true', invisible: invisible.checked });
+    toFrame('options', { pick: !testing(), invisible: invisible.checked });
 }
 
 // ---- checking and rendering ------------------------------------------------------------------------------------------
@@ -169,8 +179,6 @@ window.addEventListener('message', (event) => {
             setNotice(texts.render_error, [String(data.error ?? '')]);
         } else if (data.type === 'pick' && data.target && typeof data.target === 'object') {
             toEditor('pick', { target: data.target });
-        } else if (data.type === 'pick-cancel') {
-            setPicking(false);
         } else if (data.type === 'shown') {
             if (data.ok === false) { setNotice(texts[data.reason] ?? texts.missing, [], 'show'); }
             else if (notice.dataset.kind === 'show') { setNotice(''); }
@@ -178,7 +186,7 @@ window.addEventListener('message', (event) => {
         return;
     }
 
-    if (event.source !== window.opener || event.origin !== location.origin) { return; }
+    if (event.source !== editorWindow() || event.origin !== location.origin) { return; }
     state.heardAt = Date.now();
     setStatus('connected', 'success');
     if (data.type === 'text' && typeof data.text === 'string') {
@@ -191,7 +199,8 @@ window.addEventListener('message', (event) => {
 });
 
 function hello() {
-    if (!window.opener || window.opener.closed) {
+    const editor = editorWindow();
+    if (!editor || editor.closed) {
         setStatus('disconnected', 'warning');
         return;
     }
@@ -203,11 +212,10 @@ hello();
 
 // ---- toolbar -------------------------------------------------------------------------------------------------------
 
-function setPicking(on) {
-    pickButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+testButton?.addEventListener('click', () => {
+    testButton.setAttribute('aria-pressed', testing() ? 'false' : 'true');
     sendOptions();
-}
-pickButton?.addEventListener('click', () => setPicking(pickButton.getAttribute('aria-pressed') !== 'true'));
+});
 invisible?.addEventListener('change', sendOptions);
 
 // Theme mode: another form of this theme in the frame. The new frame says "ready" and gets the current theme again.

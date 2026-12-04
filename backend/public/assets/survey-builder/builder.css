@@ -1,18 +1,54 @@
-/* Graphical survey builder (form_survey.php, tab "Grafisch"). Layout only; colors come from Bootstrap. */
+/* Graphical survey builder (form_survey.php, tabs "Vorschau" and "Struktur"). Layout only; colors come from Bootstrap. */
 
 .sb-main {
     display: grid;
-    grid-template-columns: minmax(18rem, 5fr) minmax(20rem, 7fr);
-    gap: 1.5rem;
+    /* left: tree or preview, its width set by the handle (split.js, --sb-split); then the handle; then the properties */
+    grid-template-columns: minmax(16rem, var(--sb-split, 42%)) .75rem minmax(20rem, 1fr);
+    column-gap: .375rem;
+    row-gap: 1.5rem;
     align-items: start;
     margin-bottom: 1.5rem; /* room before the buttons "Prüfen", "Entwurf speichern" … below the editor */
 }
 
 @media (max-width: 991.98px) {
     .sb-main { grid-template-columns: 1fr; }
+    .sb-split { display: none; }
 }
 
-.sb-tree-col, .sb-props-col { min-width: 0; }
+.sb-left, .sb-tree-col, .sb-props-col, .sb-preview-col { min-width: 0; }
+
+/* View: "Struktur" shows the tree, "Vorschau" the embedded live preview (both with the properties on the right) */
+.sb-root[data-view="preview"] .sb-tree-col,
+.sb-root:not([data-view="preview"]) .sb-preview-col { display: none; }
+.sb-root[data-view="preview"] .sb-left { position: sticky; top: .5rem; }
+.sb-preview-frame {
+    display: block; width: 100%;
+    height: calc(100vh - 6rem); min-height: 28rem;
+    border: 1px solid var(--bs-border-color); border-radius: .375rem;
+    background: #e9ecef;
+}
+
+/* The handle between the columns: a thin line that thickens on hover, focus and while dragging */
+.sb-split {
+    align-self: stretch;
+    position: relative;
+    cursor: col-resize;
+    touch-action: none;
+    border-radius: .375rem;
+}
+.sb-split::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%);
+    background: var(--bs-border-color);
+}
+.sb-split::after { /* the grip, near the top where the eye is */
+    content: ""; position: absolute; top: 3rem; left: 50%; width: .3rem; height: 2.5rem; transform: translateX(-50%);
+    border-radius: .2rem; background: var(--bs-secondary-color); opacity: .5;
+}
+.sb-split:hover::before, .sb-split:focus-visible::before, .sb-resizing .sb-split::before { width: 3px; background: var(--bs-primary); }
+.sb-split:hover::after, .sb-split:focus-visible::after, .sb-resizing .sb-split::after { background: var(--bs-primary); opacity: 1; }
+.sb-split:focus-visible { outline: none; }
+.sb-resizing { cursor: col-resize; user-select: none; }
+.sb-resizing iframe { pointer-events: none; }
 
 .sb-tree {
     border: 1px solid var(--bs-border-color);
@@ -66,6 +102,9 @@
     border: 1px dashed var(--bs-border-color);
     border-radius: .375rem;
 }
+.sb-props-empty-text { display: flex; flex-direction: column; gap: 1rem; max-width: 32rem; }
+.sb-props-empty-text p { margin: 0; }
+.sb-root[data-view="tree"] .sb-hint-order { display: none; }
 .sb-props .sb-group > summary { cursor: pointer; }
 .sb-palette { max-height: 70vh; overflow: auto; }
 

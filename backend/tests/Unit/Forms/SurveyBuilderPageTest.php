@@ -6,6 +6,7 @@ namespace Tests\Unit\Forms;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../../../inc/survey_builder.php';
+require_once __DIR__ . '/../../../inc/form_fields.php'; // ff_e() for the tabs partial
 
 /**
  * The page side of the graphical survey builder: the configuration embedded as JSON, and the structure of form_survey.php
@@ -30,7 +31,7 @@ class SurveyBuilderPageTest extends TestCase
         $this->assertSame(['Name', 'question3'], $config['taken']);
         $this->assertContains('website_url', $config['rules']['reservedNames']);
         $this->assertArrayHasKey('a', $config['rules']['htmlTags']);
-        $this->assertSame('Grafisch', $config['messages']['tab']['graphic']);
+        $this->assertSame('Struktur', $config['messages']['tab']['graphic']);
         $this->assertSame(['pages', 0, 'elements', 1, 'visibleIf'], $config['findings'][0]['path']);
         $this->assertSame('graphic', $config['startTab']);
     }
@@ -45,6 +46,47 @@ class SurveyBuilderPageTest extends TestCase
         $this->assertSame('json', sb_config(['live' => null], ['valid' => false, 'errors' => [], 'warnings' => []])['startTab']);
         $this->assertSame('graphic', sb_config(['live' => null], ['valid' => true, 'errors' => [], 'warnings' => []])['startTab']);
         $this->assertSame('graphic', sb_config(['live' => null], null)['startTab']);
+    }
+
+    public function testWithTheEmbeddedPreviewASurveyStartsInThePreview(): void
+    {
+        $this->assertSame('preview', sb_config(['live' => null, 'editor_text' => '{"pages": []}'], null, true)['startTab']);
+    }
+
+    public function testAnEmptySurveyStartsInTheStructureEvenWithThePreview(): void
+    {
+        $this->assertSame('graphic', sb_config(['live' => null, 'editor_text' => "  \n"], null, true)['startTab']);
+    }
+
+    public function testErrorsStartInTheJsonTabEvenWithThePreview(): void
+    {
+        $this->assertSame('json', sb_config(['live' => null, 'editor_text' => '{'], ['valid' => false, 'errors' => [], 'warnings' => []], true)['startTab']);
+    }
+
+    public function testWithoutThePreviewASurveyStartsInTheStructure(): void
+    {
+        $this->assertSame('graphic', sb_config(['live' => null, 'editor_text' => '{"pages": []}'], null)['startTab']);
+    }
+
+    public function testTheTabsOfferThePreviewOnlyWithALivePreviewAndFallBackToTheStructure(): void
+    {
+        $render = static function (array $builderConfig, ?array $livePreview): string {
+            $editorText = '';
+            ob_start();
+            require self::ROOT . '/inc/survey_builder_tabs.php';
+            return (string)ob_get_clean();
+        };
+        $live = ['url' => 'l.php', 'embed' => 'l.php?embed=1', 'window' => 'w', 'form' => 'f'];
+
+        $with = $render(['startTab' => 'preview'], $live);
+        $this->assertMatchesRegularExpression('/class="nav-link active" aria-selected="true" id="se-tab-preview"[^>]*data-bs-target="#se-pane-graphic"/', $with);
+        $this->assertStringContainsString('data-view="preview"', $with);
+        $this->assertStringContainsString('data-embed="l.php?embed=1"', $with);
+
+        $without = $render(['startTab' => 'preview'], null);
+        $this->assertStringNotContainsString('se-tab-preview', $without);
+        $this->assertStringContainsString('class="nav-link active" aria-selected="true" id="se-tab-graphic"', $without);
+        $this->assertStringContainsString('data-view="tree"', $without);
     }
 
     public function testEmbeddedJsonCannotLeaveItsScriptElement(): void

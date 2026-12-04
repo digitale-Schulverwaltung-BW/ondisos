@@ -155,7 +155,7 @@ require __DIR__ . '/../inc/header.php';
                             <?php if ($f['survey_source'] === 'database'): ?>
                                 <span class="badge text-bg-success"><?= ff_e(M::get('forms.source.database', 'Backend')) ?></span>
                             <?php else: ?>
-                                <span class="badge text-bg-secondary" title="<?= ff_e(M::get('forms.source.file_hint', 'Die Survey kommt aus einer Datei im Frontend.')) ?>"><?= ff_e(M::get('forms.source.file', 'Datei im Frontend')) ?></span>
+                                <span class="badge text-bg-secondary" title="<?= ff_e(M::get('forms.source.unpublished_hint', 'Im Backend ist noch keine Survey veröffentlicht. Liegt für das Formular eine Datei im Frontend, gilt sie bis dahin.')) ?>"><?= ff_e(M::get('forms.source.unpublished', 'Nicht veröffentlicht')) ?></span>
                             <?php endif; ?>
                             <?php if ($f['has_draft']): ?>
                                 <span class="badge text-bg-warning"><?= ff_e(M::get('forms.draft', 'Entwurf')) ?></span>

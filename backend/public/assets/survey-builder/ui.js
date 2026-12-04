@@ -22,6 +22,7 @@ import { buildProperties, infoTip } from './ui-props.js';
 import { fieldsOf } from './conditions.js';
 import { typeIcon, treeIcon, blockIcon, templateIcon } from './icons.js';
 import { createHistory } from './history.js';
+import { createSplitter } from './split.js';
 
 const EMPTY_SURVEY = '{\n  "pages": [\n    {\n      "name": "page1",\n      "elements": []\n    }\n  ]\n}';
 
@@ -32,10 +33,11 @@ const stripTags = (html) => String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g
 
 /**
  * @param {{root:HTMLElement, bridge:{get:Function,set:Function}, config:object, page?:HTMLElement|null,
- *          onSelect?:(path:Array|null, doc:object|null) => void}} options
+ *          onSelect?:(path:Array|null, doc:object|null) => void, preview?:HTMLElement|null}} options
  *   onSelect: the user selected an element in the tree (click, keyboard, "go to question"); the live preview follows it
+ *   preview: the embedded live preview; the left column shows it instead of the tree in the view "preview" (setView)
  */
-export function createBuilder({ root, bridge, config, page = null, onSelect = () => {} }) {
+export function createBuilder({ root, bridge, config, page = null, onSelect = () => {}, preview = null }) {
     const t = createT(config.messages ?? {});
     const rules = config.rules;
     const findings = Array.isArray(config.findings) ? config.findings : [];
@@ -104,9 +106,15 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
         const tip = infoTip({ t }, `sb-hint-${topic}`, t(`${topic}_hint`));
         return [h('span', { class: 'sb-hint' }, t(`hints.${topic}`), tip.button), tip.el];
     }));
-    const main = h('div', { class: 'sb-main' },
+    // Left column: the structure tree or the live preview (root[data-view]); the handle sets its width (split.js).
+    const left = h('div', { class: 'sb-left' },
         h('div', { class: 'sb-tree-col' }, h('h2', { class: 'h6 text-muted' }, t('structure')), tree, hints),
-        h('div', { class: 'sb-props-col' }, props));
+        preview ? h('div', { class: 'sb-preview-col' }, preview) : null);
+    const handle = h('div', { class: 'sb-split', role: 'separator', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': t('split'), title: t('split') });
+    const main = h('div', { class: 'sb-main' }, left, handle, h('div', { class: 'sb-props-col' }, props));
+    if (!preview || !root.dataset.view) { root.dataset.view = 'tree'; }
+    const splitter = createSplitter({ main, handle, view: () => root.dataset.view });
+    splitter.apply();
     root.replaceChildren(alerts, toolbar, main, live);
 
     // The builder sits inside the survey form: Enter in a field must commit that field, never submit the form.
@@ -341,12 +349,20 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
         if (notify) { onSelect(path, state.doc); }
     }
 
+    /** Nothing selected: what the properties side is for; the hint on the order only in the tab "Vorschau" (CSS). */
+    function emptyHint() {
+        return h('div', { class: 'sb-props-empty text-muted' }, h('div', { class: 'sb-props-empty-text' },
+            h('p', {}, h('strong', {}, t('select_hint'))),
+            h('p', {}, t('select_hint_props')),
+            h('p', { class: 'sb-hint-order' }, t('select_hint_order'))));
+    }
+
     function renderProps() {
         props.replaceChildren();
         if (!state.doc) { return; }
         const path = state.selected;
         const value = path ? currentValue(path) : undefined;
-        if (!value || typeof value !== 'object') { props.append(h('div', { class: 'sb-props-empty text-muted' }, t('select_hint'))); return; }
+        if (!value || typeof value !== 'object') { props.append(emptyHint()); return; }
         if (isChoicePath(path)) { props.append(choiceInfo(path, value)); return; }
         const typeName = typeNameOf(path, value);
         const ctx = {
@@ -557,7 +573,8 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
     function useTemplate(tpl) {
         bridge.set(tpl.text);
         reload();
-        state.selected = state.doc ? [] : null;
+        // as on opening the editor: nothing selected, the properties side explains itself
+        state.selected = null;
         render();
         focusSelected();
         say(t('announce.template_used', { name: t(`templates.${tpl.key}.title`) }));
@@ -948,21 +965,26 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
     }
 
     return {
-        /** The builder's tab is shown: take over the text, use the whole width. */
+        /** A builder tab is shown: take over the text, use the whole width (form_survey.php starts wide already). */
         activate() {
             state.active = true;
             page?.classList.replace('container', 'container-fluid');
             page?.classList.add('px-lg-4');
             reload();
         },
-        /** The "JSON" tab is shown. */
+        /** The "JSON" tab is shown. The page keeps its width, so the tabs do not jump. */
         deactivate() {
             state.active = false;
-            page?.classList.replace('container-fluid', 'container');
-            page?.classList.remove('px-lg-4');
             bridge.refresh?.();
         },
         reload,
+        /** The left column: 'tree' (tab "Struktur") or 'preview' (tab "Vorschau", only with an embedded preview). */
+        setView(view) {
+            root.dataset.view = view === 'preview' && preview ? 'preview' : 'tree';
+            splitter.apply();
+            if (root.dataset.view === 'tree') { tree.querySelector('.sb-selected')?.scrollIntoView({ block: 'nearest' }); }
+        },
+        getView: () => root.dataset.view,
         select: (path) => select(path, false),
         /**
          * Selects an element chosen elsewhere (a click in the live preview): opens its parents and scrolls it into view

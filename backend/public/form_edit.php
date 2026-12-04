@@ -298,8 +298,8 @@ require __DIR__ . '/../inc/header.php';
                 <p class="mb-1"><span class="badge text-bg-success"><?= ff_e(M::get('forms.source.database', 'Backend')) ?></span>
                     <?= ff_e(M::format('forms.survey.fields', ['count' => count($form['survey_fields'] ?? [])], '{{count}} Felder')) ?></p>
             <?php else: ?>
-                <p class="mb-1"><span class="badge text-bg-secondary"><?= ff_e(M::get('forms.source.file', 'Datei im Frontend')) ?></span></p>
-                <p class="text-muted mb-0"><?= ff_e(M::get('forms.survey.import_hint', 'Diese Survey liegt als Datei im Frontend. Mit „php import-surveys.php" lässt sie sich ins Backend übernehmen (siehe docs/betreiber/MIGRATION-3.1.md).')) ?></p>
+                <p class="mb-1"><span class="badge text-bg-secondary"><?= ff_e(M::get('forms.source.unpublished', 'Nicht veröffentlicht')) ?></span></p>
+                <p class="text-muted mb-0"><?= ff_e(M::get('forms.survey.import_hint', 'Im Backend ist noch keine Survey veröffentlicht. Liegt sie als Datei im Frontend, lässt sie sich mit „php import-surveys.php" ins Backend übernehmen (siehe docs/betreiber/MIGRATION-3.1.md).')) ?></p>
             <?php endif; ?>
             <?php if ($form['has_draft']): ?><p class="mb-0 mt-2"><span class="badge text-bg-warning"><?= ff_e(M::get('forms.draft', 'Entwurf')) ?></span></p><?php endif; ?>
             <?php if ($form['survey_source'] === 'database' || $form['has_draft']): ?>

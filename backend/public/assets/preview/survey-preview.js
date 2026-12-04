@@ -195,10 +195,6 @@
             document.addEventListener('mouseover', function (event) {
                 self._hover(self.picking || event.altKey ? event.target : null);
             }, true);
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape' && self.picking) { self._send('pick-cancel', {}); }
-            });
-
             this._send('ready', {});
         }
 
