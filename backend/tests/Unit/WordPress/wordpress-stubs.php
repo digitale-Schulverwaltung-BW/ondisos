@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Minimal WordPress functions for loading wordpress-plugin/ondisos.php in DuplicatePluginTest.
- * Only included in that test's separate processes; hooks are recorded, not run.
+ * Minimal WordPress functions for loading the plugin in DuplicatePluginTest and SurveyFileFallbackTest.
+ * Only included in those tests' separate processes; hooks are recorded, not run.
  */
 
 use Tests\Unit\WordPress\DuplicatePluginTest;
@@ -47,4 +47,15 @@ function esc_html(string $text): string
 function wp_die(string $message, string $title = '', array $args = []): never
 {
     throw new RuntimeException($message);
+}
+
+function get_option(string $option, mixed $default = false): mixed
+{
+    return \Tests\Unit\WordPress\SurveyFileFallbackTest::$options[$option] ?? $default;
+}
+
+/** @return array<string, mixed> */
+function wp_upload_dir(?string $time = null, bool $create_dir = true): array
+{
+    return ['basedir' => \Tests\Unit\WordPress\SurveyFileFallbackTest::$uploads, 'error' => false];
 }

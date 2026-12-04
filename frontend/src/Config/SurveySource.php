@@ -12,6 +12,8 @@ use Frontend\Utils\JsonEmbed;
  *
  * Preferred source is the backend (FormConfigLoader::surveyJson/themeJson, delivered with the config).
  * If the backend holds none for this form, the files in frontend/surveys/ are used as before (3.0).
+ * That file fallback is deprecated and goes away with 3.3: each use is logged (once per form and request),
+ * so operators can see whether they still depend on it.
  *
  * The returned text is meant for embedding in a <script> element: it has been validated as JSON and
  * re-encoded by JsonEmbed, so it cannot break out of the element.
@@ -21,6 +23,9 @@ final class SurveySource
     /** Names of survey/theme files in frontend/surveys/. No path separators, no leading dot. */
     private const FILE_NAME = '/^[A-Za-z0-9_][A-Za-z0-9._-]*\.json$/D';
 
+    /** @var array<string,true> form keys whose file fallback was already logged in this request */
+    private static array $warned = [];
+
     /**
      * @throws \RuntimeException survey missing or not valid JSON
      */
@@ -29,6 +34,7 @@ final class SurveySource
         $json = FormConfigLoader::surveyJson($formKey);
         if ($json === null) {
             $json = self::readFile(self::configured($formKey, 'form'), $surveysDir, true);
+            self::warnFileFallback($formKey, 'survey');
         }
         return self::embeddable($json, 'Survey');
     }
@@ -60,9 +66,40 @@ final class SurveySource
     {
         $json = FormConfigLoader::themeJson($formKey);
         if ($json === null) {
-            $json = self::readFile(self::configured($formKey, 'theme'), $surveysDir, false) ?? '{}';
+            $json = self::readFile(self::configured($formKey, 'theme'), $surveysDir, false);
+            if ($json !== null) {
+                self::warnFileFallback($formKey, 'theme');
+            }
+            $json ??= '{}';
         }
         return self::embeddable($json, 'Theme');
+    }
+
+    /** Forget which forms were logged. Intended for tests. */
+    public static function reset(): void
+    {
+        self::$warned = [];
+    }
+
+    /**
+     * Log (error_log) that a survey or theme came from frontend/surveys/ because the backend delivered none.
+     * At most once per form and request; form key and tenant only, never content.
+     */
+    private static function warnFileFallback(string $formKey, string $what): void
+    {
+        if (isset(self::$warned[$formKey])) {
+            return;
+        }
+        self::$warned[$formKey] = true;
+
+        error_log(sprintf(
+            'SurveySource: DEPRECATED file fallback: %s of form "%s" (tenant "%s") loaded from frontend/surveys/ '
+            . 'because the backend delivers none. The file fallback will be removed in 3.3; '
+            . 'import the files into the backend (backend/import-surveys.php <directory>).',
+            $what,
+            $formKey,
+            FormConfigLoader::tenantOf($formKey)
+        ));
     }
 
     /** @return string|null file name from the form config, null if unset */

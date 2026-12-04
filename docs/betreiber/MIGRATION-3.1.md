@@ -17,7 +17,7 @@ es beschreibt, was beim Update zu tun ist. **Kein Schritt ist zwingend**: ohne �
 2. `form-config.php` kennt den neuen Parameter `with=survey`. Ohne ihn antwortet der Endpoint wie in 3.0, ein
    3.0-Frontend funktioniert also gegen ein 3.1-Backend.
 
-3. **Surveys und Themes in die Datenbank übernehmen** (optional, ab 3.1.0): Das Backend kann die Survey-Dateien ausliefern,
+3. **Surveys und Themes in die Datenbank übernehmen** (ab 3.1.0; vor 3.3 erforderlich, siehe unten): Das Backend kann die Survey-Dateien ausliefern,
    das Frontend braucht sie dann nicht mehr lokal. Das Skript prüft jede Datei mit denselben Regeln wie der spätere Editor
    (HTML-Allowlist, doppelte Feldnamen, …); ungültige Dateien werden gemeldet und übersprungen, die übrigen trotzdem importiert.
 
@@ -36,7 +36,16 @@ es beschreibt, was beim Update zu tun ist. **Kein Schritt ist zwingend**: ohne �
    wiederholbar (`unchanged`). Themes erkennt das Skript an der Formular-Konfiguration, am Namen `survey_theme.json` oder am Inhalt.
    Ein neuer Tenant: erst `seed-forms.php --tenant=<slug>`, dann `import-surveys.php --tenant=<slug>`.
 
-   Sobald eine Survey in der Datenbank liegt, hat sie Vorrang vor der Datei; die Dateien bleiben als Fallback (Abschaffung ohne Termin).
+   Sobald eine Survey in der Datenbank liegt, hat sie Vorrang vor der Datei; die Dateien bleiben bis 3.2 als Fallback.
+   **Der Datei-Fallback entfällt mit 3.3:** Danach zeigt das Frontend ein Formular nur noch mit Survey aus dem Backend.
+   Ab 3.2.2 schreiben Frontend und WordPress-Plugin bei jedem Rückgriff auf eine Datei eine Warnung ins PHP-Fehlerlog
+   (höchstens einmal je Formular und Aufruf, mit Formularschlüssel und Tenant, ohne Inhalte):
+
+   ```text
+   SurveySource: DEPRECATED file fallback: survey of form "bs" (tenant "default") loaded from frontend/surveys/ …
+   ```
+
+   Steht diese Zeile im Log, die Dateien vor dem Update auf 3.3 mit `import-surveys.php` übernehmen (siehe oben).
 
    **Themes ab 3.2.0:** Der Import dient nur noch der Übernahme. Danach ändern Schul-Admins das Design im Backend
    (*Formulare → Design (Themes)*, [SURVEYJS.md](../redaktion/SURVEYJS.md#design-theme-ändern)); ein Theme, das noch nicht im Backend liegt, entsteht dort mit der ersten Veröffentlichung.

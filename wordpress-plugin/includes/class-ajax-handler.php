@@ -64,7 +64,8 @@ class Ajax_Handler
                 throw new \RuntimeException('Sicherheitsvalidierung fehlgeschlagen', 403);
             }
 
-            if (!Form_Config_Loader::ensure($form_key)) {
+            // With the survey: the consent check below needs the published survey (backend first, file as fallback)
+            if (!Form_Config_Loader::ensure_with_survey($form_key)) {
                 // Backend unreachable / tenant rejected is a service problem, not a client error (details: PHP error log)
                 if ((Form_Config_Loader::failure($form_key)['reason'] ?? 'not_found') !== 'not_found') {
                     throw new \RuntimeException('Backend-Server nicht erreichbar. Bitte versuchen Sie es später erneut.', 503);

@@ -28,7 +28,7 @@ class FormConfigLoader
      * Survey and theme text per form key, for forms loaded with ensureWithSurvey().
      * null = the backend has none (use the file in frontend/surveys/).
      *
-     * @var array<string, array{survey: ?string, theme: ?string}>
+     * @var array<string, array{survey: ?string, theme: ?string, tenant: string}>
      */
     private static array $bundles = [];
 
@@ -179,7 +179,7 @@ class FormConfigLoader
         }
 
         self::merge($formKey, $use[0]);
-        self::$bundles[$formKey] = ['survey' => $use[1], 'theme' => $use[2]];
+        self::$bundles[$formKey] = ['survey' => $use[1], 'theme' => $use[2], 'tenant' => $slug];
 
         return true;
     }
@@ -194,6 +194,12 @@ class FormConfigLoader
     public static function themeJson(string $formKey): ?string
     {
         return self::$bundles[$formKey]['theme'] ?? null;
+    }
+
+    /** Tenant slug a form was loaded for with ensureWithSurvey() (for logs); else the slug of this frontend. */
+    public static function tenantOf(string $formKey): string
+    {
+        return self::$bundles[$formKey]['tenant'] ?? self::tenantSlug();
     }
 
     /** @param array<string,mixed> $config */

@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 class SurveySourceTest extends TestCase
 {
     private string $dir;
+    private string $log;
+    private string|false $previousLog = false;
 
     protected function setUp(): void
     {
@@ -21,13 +23,21 @@ class SurveySourceTest extends TestCase
 
         \Frontend\Config\FormConfig::load([]);
         \Frontend\Config\FormConfigLoader::reset();
+        \Frontend\Config\SurveySource::reset();
 
         $this->dir = sys_get_temp_dir() . '/ondisos-surveys-' . bin2hex(random_bytes(4));
         mkdir($this->dir);
+
+        // error_log() into a file of this test, so the deprecation warning can be checked
+        $this->log = $this->dir . '/php-error.log';
+        $this->previousLog = ini_set('error_log', $this->log);
     }
 
     protected function tearDown(): void
     {
+        if ($this->previousLog !== false) {
+            ini_set('error_log', $this->previousLog);
+        }
         foreach (glob($this->dir . '/*') ?: [] as $f) {
             @unlink($f);
         }
@@ -35,10 +45,17 @@ class SurveySourceTest extends TestCase
         \Frontend\Config\FormConfigLoader::reset();
     }
 
-    /** Load a form the way index.php does, with a fake backend answer. */
-    private function load(array $config, ?string $survey, ?string $theme): void
+    /** Lines of the PHP error log written during this test that announce the file fallback. */
+    private function fallbackWarnings(): array
     {
-        $client = new class('http://x', 't', 's', $config, $survey, $theme) extends \Frontend\Services\BackendApiClient {
+        $lines = is_file($this->log) ? file($this->log, FILE_IGNORE_NEW_LINES) : [];
+        return array_values(array_filter($lines ?: [], fn(string $l): bool => str_contains($l, 'DEPRECATED file fallback')));
+    }
+
+    /** Load a form the way index.php does, with a fake backend answer. */
+    private function load(array $config, ?string $survey, ?string $theme, string $tenant = 't'): void
+    {
+        $client = new class('http://x', $tenant, 's', $config, $survey, $theme) extends \Frontend\Services\BackendApiClient {
             public function __construct(string $u, string $t, string $s, private array $c, private ?string $sv, private ?string $th)
             {
                 parent::__construct($u, $t, $s);
@@ -50,7 +67,7 @@ class SurveySourceTest extends TestCase
             }
         };
         $cache = new \Frontend\Config\FormBundleCache($this->dir . '/cache');
-        $this->assertTrue(\Frontend\Config\FormConfigLoader::ensureWithSurvey('bs', $client, 't', $cache));
+        $this->assertTrue(\Frontend\Config\FormConfigLoader::ensureWithSurvey('bs', $client, $tenant, $cache));
     }
 
     public function testBackendSurveyIsPreferredOverTheFile(): void
@@ -70,6 +87,67 @@ class SurveySourceTest extends TestCase
 
         $this->assertSame('{"from":"file"}', \Frontend\Config\SurveySource::survey('bs', $this->dir));
         $this->assertSame('{"theme":"file"}', \Frontend\Config\SurveySource::theme('bs', $this->dir));
+    }
+
+    public function testFileFallbackIsLoggedWithFormAndTenant(): void
+    {
+        file_put_contents($this->dir . '/bs.json', '{"secret":"inhalt"}');
+        $this->load(['form' => 'bs.json'], null, null, 'schule-x');
+
+        \Frontend\Config\SurveySource::survey('bs', $this->dir);
+
+        $warnings = $this->fallbackWarnings();
+        $this->assertCount(1, $warnings);
+        $this->assertStringContainsString('"bs"', $warnings[0]);
+        $this->assertStringContainsString('"schule-x"', $warnings[0]);
+        $this->assertStringContainsString('3.3', $warnings[0]);
+        $this->assertStringNotContainsString('inhalt', $warnings[0], 'no survey content in the log');
+    }
+
+    public function testFileFallbackIsLoggedOnlyOncePerFormAndRequest(): void
+    {
+        file_put_contents($this->dir . '/bs.json', '{"from":"file"}');
+        file_put_contents($this->dir . '/survey_theme.json', '{"theme":"file"}');
+        $this->load(['form' => 'bs.json', 'theme' => 'survey_theme.json'], null, null);
+
+        \Frontend\Config\SurveySource::survey('bs', $this->dir);
+        \Frontend\Config\SurveySource::theme('bs', $this->dir);
+        \Frontend\Config\SurveySource::decoded('bs', $this->dir);
+
+        $this->assertCount(1, $this->fallbackWarnings());
+    }
+
+    public function testThemeFromFileIsLoggedEvenIfTheSurveyComesFromTheBackend(): void
+    {
+        file_put_contents($this->dir . '/survey_theme.json', '{"theme":"file"}');
+        $this->load(['form' => 'bs.json', 'theme' => 'survey_theme.json'], '{"from":"backend"}', null);
+
+        \Frontend\Config\SurveySource::survey('bs', $this->dir);
+        \Frontend\Config\SurveySource::theme('bs', $this->dir);
+
+        $warnings = $this->fallbackWarnings();
+        $this->assertCount(1, $warnings);
+        $this->assertStringContainsString('theme of form "bs"', $warnings[0]);
+    }
+
+    public function testNoWarningWhenTheBackendDeliversSurveyAndTheme(): void
+    {
+        file_put_contents($this->dir . '/bs.json', '{"from":"file"}');
+        file_put_contents($this->dir . '/survey_theme.json', '{"theme":"file"}');
+        $this->load(['form' => 'bs.json', 'theme' => 'survey_theme.json'], '{"from":"backend"}', '{"theme":"backend"}');
+
+        \Frontend\Config\SurveySource::survey('bs', $this->dir);
+        \Frontend\Config\SurveySource::theme('bs', $this->dir);
+
+        $this->assertSame([], $this->fallbackWarnings());
+    }
+
+    public function testNoWarningWhenNoThemeFileIsThere(): void
+    {
+        $this->load(['form' => 'bs.json', 'theme' => 'gibtsnicht.json'], '{"from":"backend"}', null);
+
+        $this->assertSame('{}', \Frontend\Config\SurveySource::theme('bs', $this->dir));
+        $this->assertSame([], $this->fallbackWarnings());
     }
 
     public function testMissingThemeIsEmptyObjectButMissingSurveyIsAnError(): void
