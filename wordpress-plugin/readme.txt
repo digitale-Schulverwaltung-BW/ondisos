@@ -4,7 +4,7 @@ Tags: forms, survey, surveyjs, registration, anmeldung, Schule
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 License: MIT
 License URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/blob/main/LICENSE
 
@@ -97,6 +97,11 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 
 == Changelog ==
 
+= 3.2.2 =
+* Sicherheit: Pflicht-Einwilligungen (Felder consent_*) werden beim Absenden wieder auf dem Server geprüft. In 3.2.0 und 3.2.1 lud das Plugin dafür nur die Konfiguration ohne Survey; ohne Survey-Datei im Frontend entfiel die Prüfung. Jetzt prüft es gegen die veröffentlichte Survey aus dem Backend
+* Ein Formular, dessen Survey oder Theme noch aus einer Datei in frontend/surveys/ kommt, erzeugt eine Warnung im PHP-Fehlerlog („SurveySource: DEPRECATED file fallback …“). Der Datei-Fallback entfällt mit 3.3
+* Eine zweite Kopie des Plugins (z. B. ZIP-Installation und Symlink auf einen Git-Checkout) bleibt unbenutzt statt mit „Cannot redeclare function“ abzubrechen; Administratoren sehen einen Hinweis mit beiden Ordnern
+
 = 3.2.1 =
 * Updates über WordPress: Das Plugin fragt GitLab nach der neuesten Release-Version (höchstens alle 12 Stunden), WordPress zeigt das Update unter Plugins und Dashboard → Aktualisierungen und installiert es auf Klick; Hinweis für Administratoren auf dem Dashboard. Abschalten mit define('ONDISOS_DISABLE_UPDATE_CHECK', true); in wp-config.php
 * Unterschriften gehen als Datei an WordPress statt als data:image/png;base64 im Formularfeld: Eine Web Application Firewall mit OWASP Core Rule Set (Regeln 941130, 941170) blockte Anmeldungen mit Unterschrift mit HTTP 403, ebenso das Senden der Unterschrift vom Smartphone. Gespeichert wird die Unterschrift unverändert
@@ -136,6 +141,9 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 * Prefill über einfache URL-Parameter, dynamische Platzhalter (`placeholderExpression`)
 
 == Upgrade Notice ==
+
+= 3.2.2 =
+Sicherheitsupdate, für alle Installationen mit 3.2.0 oder 3.2.1 empfohlen: Pflicht-Einwilligungen werden wieder auf dem Server geprüft. Keine Konfigurationsänderung nötig; Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.
 
 = 3.2.1 =
 Behebt HTTP 403 beim Absenden von Formularen mit Unterschrift hinter einer Web Application Firewall. Ab dieser Version meldet WordPress neue Plugin-Versionen selbst und installiert sie auf Klick. Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.

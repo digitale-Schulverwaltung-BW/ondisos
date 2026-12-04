@@ -1,9 +1,15 @@
 # Änderungshistorie
 
-Versionsübersicht. 3.2.1 ist eine Korrekturversion ohne Migration. Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
+Versionsübersicht. 3.2.1 und 3.2.2 sind Zwischenversionen ohne Migration; Details zu 3.2.2: [Release Notes](releases/RELEASE-NOTES-3.2.2.md). Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
 
 
-## 3.2.2 (in Arbeit)
+## 3.2.2
+
+**Ankündigung**
+- ⚠️ **Der Datei-Fallback für Surveys und Themes entfällt mit 3.3.** Liefert das Backend für ein Formular keine Survey (oder kein Theme), lesen Frontend und WordPress-Plugin bis 3.2 noch `frontend/surveys/<datei>.json` bzw. `survey_theme.json`; ab 3.3 nicht mehr. Ab 3.2.2 schreibt `Frontend\Config\SurveySource` (Standalone und Plugin) dann eine Warnung ins PHP-Fehlerlog: `SurveySource: DEPRECATED file fallback: survey of form "<key>" (tenant "<slug>") …`, höchstens einmal je Formular und Anfrage, ohne Inhalte; den Slug merkt sich `FormConfigLoader::tenantOf()` (im Plugin der aus den Einstellungen). Abhilfe: `import-surveys.php` ([MIGRATION-3.1.md](../betreiber/MIGRATION-3.1.md#backend)). Tests: `SurveySourceTest`, `SurveyFileFallbackTest` (Plugin)
+
+**Sicherheit**
+- ✅ WordPress-Plugin prüft Pflicht-Einwilligungen jetzt serverseitig (betrifft 3.2.0 und 3.2.1, Update empfohlen): Die Prüfung aus 3.2.0 (`ConsentCheck`) griff im Plugin nicht. `Ajax_Handler::handle_submit()` lud nur die Konfiguration (`ensure()`), deshalb las `SurveySource::decoded()` die Survey-Datei in `frontend/surveys/` statt der veröffentlichten Survey aus dem Backend. Ohne Datei (der Normalfall bei Formularen aus dem Backend) übersprang `AnmeldungService` die Prüfung, mit einer veralteten Datei prüfte es gegen deren Stand. Im Browser erzwang SurveyJS die Pflichtfelder weiter, eine manipulierte Anfrage kam aber ohne Einwilligung durch. Jetzt lädt das Plugin wie `save.php` mit `ensure_with_survey()` (ETag-Cache, meist ohne Übertragung). Test: `AjaxHandlerConsentTest`
 
 **Funktionen**
 - ✅ Anmeldeliste: Der Spalten-Wähler blendet auch Standardspalten aus (Version, Name, E-Mail, Status, Datum; ID und Auswahlkästchen bleiben). Er erscheint jetzt bei jedem gewählten Formular, auch ohne Survey im Backend. Ausgeblendete Spalten filtern und sortieren nicht; das ✕ zum Zurücksetzen der Filter steht dann unter der ID. Parameter `std[]` (Wähler, angekreuzte Spalten) bzw. `hide[]` (Links), Session je Tenant und Formular. Logik: `ListColumns::hidden()`/`hiddenExcept()`, Test `ListColumnsTest`
