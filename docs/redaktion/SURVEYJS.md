@@ -282,7 +282,7 @@ Ist der Text im Reiter **JSON** gerade kein gültiges JSON, sperrt der Editor di
 
 ## JSON und SurveyJS Creator
 
-Der Reiter **JSON** zeigt den vollständigen Text der Survey in einem Code-Editor mit Zeilennummern und Fehlermarkierung. **JSON kopieren** legt den Text in die Zwischenablage. Zum Suchen klicken Sie in den Editor und drücken **Strg + F** (Mac: **⌘ + F**): Es öffnet sich ein eigenes Suchfeld mit **Weiter**, **Zurück** und **Ersetzen**. Die Suche des Browsers findet nur die gerade sichtbaren Zeilen, weil der Editor den Rest erst beim Scrollen anzeigt.
+Der Reiter **JSON** zeigt den vollständigen Text der Survey in einem Code-Editor mit Zeilennummern und Fehlermarkierung. **JSON kopieren** legt den Text in die Zwischenablage. Zum Suchen klicken Sie auf **Suchen** oder in den Editor und drücken **Strg + F** (Mac: **⌘ + F**): Es öffnet sich ein eigenes Suchfeld mit **Weiter**, **Zurück** und **Ersetzen**. Die Suche des Browsers findet nur die gerade sichtbaren Zeilen, weil der Editor den Rest erst beim Scrollen anzeigt.
 Unter dem Editor klappt der Kasten **JSON aus einem anderen Werkzeug** die Anleitung auf; dort holt **Datei laden** eine JSON-Datei von Ihrem Rechner in den Editor (noch ungespeichert). Prüfen, Speichern und Veröffentlichen funktionieren wie im grafischen Editor.
 
 Sie können eine Survey auch mit einem anderen Werkzeug entwerfen, das SurveyJS-JSON erzeugt, z. B. dem **SurveyJS Creator** auf der Website von SurveyJS (https://surveyjs.io/create-free-survey):

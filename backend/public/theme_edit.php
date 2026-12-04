@@ -214,6 +214,8 @@ require __DIR__ . '/../inc/header.php';
                 <button type="button" class="btn btn-sm btn-outline-primary" id="te-live-preview" hidden
                         data-url="<?= ff_e($livePreviewUrl) ?>" data-window="<?= ff_e($livePreviewWindow) ?>" data-form="<?= ff_e($view['name']) ?>"
                         title="<?= ff_e(M::get('theme_editor.live_help', 'Zeigt ein Formular, das dieses Theme nutzt, in einem eigenen Fenster mit dem Theme aus dem Editor. Es folgt jeder Änderung, auch ungespeichert.')) ?>"><?= ff_e(M::get('live_preview.open', 'Live-Vorschau')) ?> ↗</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="se-search" hidden
+                        title="<?= ff_e(M::get('survey_editor.search.button_help', 'Im Editor auch mit Strg + F (Mac: ⌘ + F)')) ?>"><?= ff_e(M::get('survey_editor.search.button', 'Suchen')) ?></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="se-copy"><?= ff_e(M::get('survey_editor.copy', 'JSON kopieren')) ?></button>
             </div>
         </div>

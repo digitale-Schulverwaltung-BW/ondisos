@@ -829,6 +829,8 @@ return [
             'replaced_many' => '$ Treffer ersetzt',
             'goto_line' => 'Gehe zu Zeile',
             'go' => 'Los',
+            'button' => 'Suchen',
+            'button_help' => 'Im Editor auch mit Strg + F (Mac: ⌘ + F)',
         ],
         'not_in_backend' => 'Diese Survey ist noch nicht im Backend gespeichert: das Formular nutzt die Datei im Frontend. Mit der ersten Veröffentlichung übernimmt das Backend.',
         'no_survey_yet' => 'Noch keine Survey im Backend: Vorlage wählen oder leere Survey anlegen. Liegt für das Formular eine Datei im Frontend, gilt sie bis zur ersten Veröffentlichung.',

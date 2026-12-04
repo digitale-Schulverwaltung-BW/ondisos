@@ -37,7 +37,11 @@ use App\Services\MessageService as M;
     <div class="tab-pane<?= $startJson ? ' show active' : '' ?>" id="se-pane-json" role="tabpanel" aria-labelledby="se-tab-json">
         <div class="mb-2 d-flex justify-content-between align-items-end">
             <label class="form-label mb-0" for="survey-text"><?= ff_e(M::get('survey_editor.editor', 'Survey (JSON)')) ?></label>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="se-copy"><?= ff_e(M::get('survey_editor.copy', 'JSON kopieren')) ?></button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="se-search" hidden
+                        title="<?= ff_e(M::get('survey_editor.search.button_help', 'Im Editor auch mit Strg + F (Mac: ⌘ + F)')) ?>"><?= ff_e(M::get('survey_editor.search.button', 'Suchen')) ?></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="se-copy"><?= ff_e(M::get('survey_editor.copy', 'JSON kopieren')) ?></button>
+            </div>
         </div>
         <textarea id="survey-text" name="survey_text" class="form-control font-monospace" rows="26" spellcheck="false" wrap="off"
                   style="font-size: .8rem; white-space: pre;"><?= ff_e($editorText) ?></textarea>

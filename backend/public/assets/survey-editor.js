@@ -27,6 +27,13 @@
         }
     }
 
+    // "Suchen": opens the code editor's search panel (Cmd/Ctrl+F only works while the editor has the focus)
+    var searchButton = document.getElementById('se-search');
+    if (searchButton && cm && cm.search) {
+        searchButton.hidden = false;
+        searchButton.addEventListener('click', function () { cm.search(); });
+    }
+
     // "JSON kopieren"
     var copy = document.getElementById('se-copy');
     if (copy) {
