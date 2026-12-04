@@ -972,7 +972,7 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     await context.close();
 }
 
-// ---- 3.2.3: live preview embedded in the tab "Vorschau", the handle between the columns ----------------------------
+// ---- 3.2.2: live preview embedded in the tab "Vorschau", the handle between the columns ----------------------------
 {
     const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
     const problems = [];

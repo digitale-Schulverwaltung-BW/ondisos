@@ -484,7 +484,7 @@ return [
         ],
     ],
     /**
-     * Graphical survey builder (3.2): the "Grafisch" tab of form_survey.php (backend/public/assets/survey-builder/).
+     * Graphical survey builder (3.2): the tabs "Vorschau" and "Struktur" of form_survey.php (backend/public/assets/survey-builder/).
      * The whole group is embedded into the page as JSON; {{name}} placeholders are filled in by the script.
      */
     'builder' => [

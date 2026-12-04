@@ -1,4 +1,4 @@
-// The handle between the left column of the builder (live preview or structure tree) and the properties (3.2.3).
+// The handle between the left column of the builder (live preview or structure tree) and the properties (3.2.2).
 //
 // Dragging it (mouse, pen, touch) or the arrow keys on it set the width of the left column in percent of the builder;
 // a double click goes back to the default. Each view keeps its own width (the preview likes it wider than the tree), in

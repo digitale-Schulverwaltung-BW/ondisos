@@ -12,7 +12,7 @@ declare(strict_types=1);
  * function (inc/survey_builder.php); the scripts are the ones of the page, in the same order. <output-dir>/assets points
  * at backend/public/assets. An optional report file (the result of SurveyEditorController::check as JSON) shows findings.
  *
- * SB_LIVE=1 adds the live preview (AP4a): the tab "Vorschau" (live.html?embed=1 in a frame, 3.2.3), the button "Eigenes
+ * SB_LIVE=1 adds the live preview (AP4a): the tab "Vorschau" (live.html?embed=1 in a frame, 3.2.2), the button "Eigenes
  * Fenster", live.html (the window, from inc/live_preview_window.php)
  * and frame.html (the frame, from inc/preview_frame.php). The checks of the server (form_preview_check.php) and the
  * sandbox header of the frame come from the server of check.mjs (POST <dir>/check, CSRF token "harness-token").

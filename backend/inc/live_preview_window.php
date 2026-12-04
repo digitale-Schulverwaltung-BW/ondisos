@@ -8,7 +8,7 @@ use App\Services\MessageService as M;
  * browser check of the editor (backend/tools/survey-builder-harness).
  *
  * Needs: $liveForm (form key), $liveFrameUrl, $liveCheckUrl, $liveCsrf, $liveThemeMissing (bool), ff_e().
- * Optional: $liveEmbedded (3.2.3): the page sits in the editor's tab "Vorschau"; the title is left out (the tab names it).
+ * Optional: $liveEmbedded (3.2.2): the page sits in the editor's tab "Vorschau"; the title is left out (the tab names it).
  * The script (assets/survey-builder/live-window.js) talks to the editor (window.opener, or the parent when embedded) and
  * the frame.
  *

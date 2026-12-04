@@ -1,6 +1,6 @@
 // Live preview (AP4a), the editor's side: sends the preview the text after every change and the element selected in the
 // tree, and hands back what was clicked in the preview. A preview is either embedded in the editor (the tab "Vorschau",
-// a frame of form_preview_live.php?embed=1, 3.2.3) or a window of its own (the button "Eigenes Fenster"); both at once
+// a frame of form_preview_live.php?embed=1, 3.2.2) or a window of its own (the button "Eigenes Fenster"); both at once
 // is fine, each gets every text.
 //
 // The preview page checks every text with the server before its sandboxed frame renders it; the editor sends whatever is

@@ -22,7 +22,7 @@ if (root && area && configElement) {
         const graphic = document.getElementById('se-tab-graphic');
         const json = document.getElementById('se-tab-json');
 
-        // The embedded live preview (tab "Vorschau", 3.2.3): its page loads when the tab is first shown.
+        // The embedded live preview (tab "Vorschau", 3.2.2): its page loads when the tab is first shown.
         const embedUrl = liveButton?.getAttribute('data-embed') || '';
         let frame = null;
         if (previewTab && embedUrl) {

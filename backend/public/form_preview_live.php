@@ -1,7 +1,7 @@
 <?php
 // public/form_preview_live.php
 // Live preview of the survey editor (AP4a, docs/entwicklung/plans/PLAN-3.2.0.md): embedded in the tab "Vorschau" of
-// form_survey.php (?embed=1, 3.2.3), or a window of its own, opened by its button "Eigenes Fenster". It shows the text in
+// form_survey.php (?embed=1, 3.2.2), or a window of its own, opened by its button "Eigenes Fenster". It shows the text in
 // the editor as visitors would see it, unsaved, and follows every change. Every text is checked by the server
 // (form_preview_check.php) before the sandboxed frame (form_preview_frame.php?live=1) renders it. Nothing is stored.
 
@@ -18,7 +18,7 @@ use App\Services\MessageService as M;
 use App\Utils\ContentSecurityPolicy;
 
 $formKey = is_string($_GET['form'] ?? null) ? $_GET['form'] : '';
-$embedded = ($_GET['embed'] ?? '') === '1'; // in the editor's tab "Vorschau" (3.2.3) instead of a window of its own
+$embedded = ($_GET['embed'] ?? '') === '1'; // in the editor's tab "Vorschau" (3.2.2) instead of a window of its own
 
 ContentSecurityPolicy::send();
 header('Cache-Control: no-store');

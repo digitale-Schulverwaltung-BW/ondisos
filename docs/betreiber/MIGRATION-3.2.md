@@ -119,7 +119,7 @@ Ein 3.2-Frontend an einem 3.1.2-Backend zeigt die Formulare wie bisher; die Unte
 - **Deutsche Standardtexte:** Knöpfe und Meldungen von SurveyJS (z. B. „Weiter“, „Bitte beantworten Sie diese Frage.“) erscheinen jetzt deutsch.
 - **PDF-Bestätigung gegliedert:** Neue Anmeldungen bekommen im PDF die Seitentitel des Formulars als Überschriften und Fragetitel statt Feldnamen. Abschalten: Formular-Editor,
   Reiter *PDF-Bestätigung*, „Seitentitel der Survey als Überschriften“. Ältere Anmeldungen bleiben wie bisher.
-- **Survey-Editor:** Neben dem JSON gibt es den Reiter *Grafisch*, die *Live-Vorschau* (eigenes Fenster; der Browser darf es für die Verwaltungsoberfläche nicht blockieren) und für neue Formulare
+- **Survey-Editor:** Neben dem JSON gibt es den grafischen Editor (Reiter *Vorschau* mit eingebetteter Live-Vorschau und *Struktur*; anfangs ein Reiter *Grafisch*), die *Live-Vorschau* im eigenen Fenster (der Browser darf es für die Verwaltungsoberfläche nicht blockieren) und für neue Formulare
   eine Auswahl an Vorlagen. Den SurveyJS Creator braucht niemand mehr; eingefügtes JSON aus dem Creator funktioniert weiter ([SURVEYJS.md](../redaktion/SURVEYJS.md)).
 - **Anmeldeliste:** Felder der Survey lassen sich als zusätzliche Spalten einblenden ([Sekretariat](../sekretariat/README.md#2-sehen-was-neu-ist)).
 - **Einwilligungen werden auf dem Server geprüft:** Pflicht-Einwilligungen ohne Bedingung (Feldname beginnt mit `consent_`, z. B. die Datenschutz-Zustimmung) müssen angekreuzt sein,

@@ -1,5 +1,5 @@
 // Live preview window (AP4a, form_preview_live.php): between the editor and the sandboxed frame. The editor is the
-// window that opened this one (window.opener), or, embedded in the editor's tab "Vorschau" (3.2.3, ?embed=1), the parent.
+// window that opened this one (window.opener), or, embedded in the editor's tab "Vorschau" (3.2.2, ?embed=1), the parent.
 //
 //   editor ──text──▶ window ──check──▶ server (form_preview_check.php)
 //                    window ──render─▶ frame          only texts the server accepted, exactly as checked
@@ -10,7 +10,7 @@
 // it again, and it can tell when the editor is gone. Messages are accepted from the editor only if it is of the same
 // origin, from the frame only if they come from the frame's window; both carry the protocol name and version.
 //
-// Clicks in the preview select the element in the editor; the switch "Testen" (#lp-test, 3.2.3) fills in the form
+// Clicks in the preview select the element in the editor; the switch "Testen" (#lp-test, 3.2.2) fills in the form
 // instead, as visitors do (Alt + click still selects).
 // Unreadable text is not sent to the server (typing in the JSON tab); the last good state stays on screen with a notice.
 //
