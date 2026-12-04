@@ -300,6 +300,7 @@ if ($report !== null) {
 }
 ?>
 <script type="application/json" id="survey-diagnostics"><?= json_encode($diagnostics, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/json" id="survey-editor-phrases"><?= json_encode(\App\Utils\CodeEditorPhrases::search(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php $assets = \App\Utils\AssetVersion::forPublic(); ?>
 <?php if (is_file(__DIR__ . '/assets/codemirror/survey-editor-cm.js')): ?>
 <script src="<?= $assets->url('assets/codemirror/survey-editor-cm.js') ?>"></script>

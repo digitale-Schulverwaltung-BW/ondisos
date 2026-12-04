@@ -4,6 +4,8 @@
 //   - hides the textarea and shows the editor instead; the textarea always holds the current text,
 //     so the surrounding form (submit, copy, "unsaved changes" warning) works unchanged
 //   - marks JSON syntax errors while typing, and the findings the server reported for the text
+//   - own search panel (Cmd/Ctrl+F): CodeMirror draws only the visible lines, so the browser's search misses the rest;
+//     options.phrases translates its texts (English original => text, App\Utils\CodeEditorPhrases)
 //   - returns { goto(line), focus() }
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
@@ -11,6 +13,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { syntaxHighlighting, defaultHighlightStyle, bracketMatching, foldGutter, foldKeymap, indentOnInput } from '@codemirror/language';
 import { json } from '@codemirror/lang-json';
 import { linter, lintGutter, lintKeymap } from '@codemirror/lint';
+import { search, searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 
 // Marks JSON syntax errors while typing, but only where the browser says where they are. Some browsers report no
 // position; then nothing is marked (the "Prüfen" button gives the exact line from the server in every case).
@@ -83,7 +86,10 @@ function attach(textarea, options) {
                 syntaxDiagnostics(),
                 serverDiagnostics(options.diagnostics),
                 lintGutter(),
-                keymap.of([].concat(defaultKeymap, historyKeymap, foldKeymap, lintKeymap, [indentWithTab])),
+                EditorState.phrases.of(options.phrases || {}),
+                search({ top: true }),
+                highlightSelectionMatches(),
+                keymap.of([].concat(defaultKeymap, historyKeymap, foldKeymap, lintKeymap, searchKeymap, [indentWithTab])),
                 EditorView.updateListener.of(function (update) {
                     if (update.docChanged) {
                         textarea.value = update.state.doc.toString();

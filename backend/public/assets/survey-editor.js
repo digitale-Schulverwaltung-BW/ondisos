@@ -15,8 +15,12 @@
         try {
             diagnostics = JSON.parse(document.getElementById('survey-diagnostics').textContent || '[]');
         } catch (e) { /* no markers */ }
+        var phrases = {};
         try {
-            cm = window.OndisosSurveyEditor.attach(area, { diagnostics: diagnostics });
+            phrases = JSON.parse(document.getElementById('survey-editor-phrases').textContent || '{}');
+        } catch (e) { /* English texts in the search panel */ }
+        try {
+            cm = window.OndisosSurveyEditor.attach(area, { diagnostics: diagnostics, phrases: phrases });
         } catch (e) {
             cm = null;
             area.style.display = '';

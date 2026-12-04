@@ -4,6 +4,7 @@ survey-editor-cm.js bundles the following packages (all MIT licensed):
   @codemirror/lang-json 6.0.2  (c) Marijn Haverbeke  MIT
   @codemirror/language 6.12.4  (c) Marijn Haverbeke  MIT
   @codemirror/lint 6.9.7  (c) Marijn Haverbeke  MIT
+  @codemirror/search 6.7.3  (c) Marijn Haverbeke  MIT
   @codemirror/state 6.7.6  (c) Marijn Haverbeke  MIT
   @codemirror/view 6.43.13  (c) Marijn Haverbeke  MIT
   @lezer/common 1.5.3  (c) Marijn Haverbeke <marijn@haverbeke.berlin>  MIT
