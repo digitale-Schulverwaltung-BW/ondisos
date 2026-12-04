@@ -22,6 +22,29 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// A second copy of the plugin (e.g. release ZIP in plugins/ondisos plus a symlink to a Git checkout) would
+// redefine the constants and load the classes twice. The copy loaded first wins; this one stays inert,
+// refuses its own activation and tells administrators which folder to remove.
+if (defined('ONDISOS_PLUGIN_FILE')) {
+    $ondisos_duplicate_message = sprintf(
+        'ondisos ist doppelt installiert. Geladen wird %1$s, die Kopie in %2$s bleibt unbenutzt. '
+        . 'Bitte entfernen Sie eine der beiden. Ist sie ein Symlink, löschen Sie nur den Link auf der Shell '
+        . '(rm ohne Schrägstrich am Ende), nicht über „Löschen“ in WordPress: Das löscht den Inhalt des Ziels mit.',
+        dirname((string)constant('ONDISOS_PLUGIN_FILE')),
+        __DIR__
+    );
+    register_activation_hook(__FILE__, function () use ($ondisos_duplicate_message): void {
+        wp_die(esc_html($ondisos_duplicate_message), 'Plugin Activation Error', ['back_link' => true]);
+    });
+    add_action('admin_notices', function () use ($ondisos_duplicate_message): void {
+        if (current_user_can('activate_plugins')) {
+            printf('<div class="notice notice-error"><p>%s</p></div>', esc_html($ondisos_duplicate_message));
+        }
+    });
+    unset($ondisos_duplicate_message);
+    return;
+}
+
 // Plugin version
 define('ONDISOS_PLUGIN_VERSION', '3.2.1');
 
@@ -50,11 +73,9 @@ unset($_ondisos_parent);
 // Minimum PHP version
 define('ONDISOS_MIN_PHP_VERSION', '8.1');
 
-/**
- * Check PHP version before loading plugin
- */
-function ondisos_check_php_version(): void
-{
+// Check PHP version, then load the plugin classes. Closures, not named functions: PHP declares top-level
+// functions while compiling the file, before the duplicate check above could return.
+add_action('plugins_loaded', function (): void {
     if (version_compare(PHP_VERSION, ONDISOS_MIN_PHP_VERSION, '<')) {
         add_action('admin_notices', function() {
             $message = sprintf(
@@ -67,26 +88,10 @@ function ondisos_check_php_version(): void
         return;
     }
 
-    ondisos_load();
-}
-
-/**
- * Load plugin classes
- */
-function ondisos_load(): void
-{
-    // Load autoloader
     require_once ONDISOS_PLUGIN_DIR . 'includes/class-autoloader.php';
-
-    // Load main plugin class
     require_once ONDISOS_PLUGIN_DIR . 'includes/class-plugin.php';
-
-    // Initialize plugin
     Ondisos\Plugin::get_instance();
-}
-
-// Check PHP version and load plugin
-add_action('plugins_loaded', 'ondisos_check_php_version');
+});
 
 /**
  * Activation hook
