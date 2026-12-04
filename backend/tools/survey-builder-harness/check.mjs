@@ -163,8 +163,30 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     check('gs: the text area holds the file', (await text(p)).trim() === original.trim());
     check('gs: the builder is the active tab, in full width', await p.$eval('#se-tab-graphic', (e) => e.classList.contains('active')) && (await p.$eval('#se-page', (e) => e.className)).includes('container-fluid'));
 
+    // UX feedback: users did not see that the right half edits the selected element. Nothing is selected on opening;
+    // the properties side shows a hint, centered both ways in a box as high as the tree column.
+    const empty = await p.evaluate(() => {
+        const hint = document.querySelector('.sb-props-empty');
+        const col = document.querySelector('.sb-props-col')?.getBoundingClientRect();
+        const tree = document.querySelector('.sb-tree-col')?.getBoundingClientRect();
+        const box = hint?.getBoundingClientRect();
+        const range = document.createRange();
+        if (hint) { range.selectNodeContents(hint); }
+        const txt = range.getBoundingClientRect();
+        return {
+            selected: document.querySelectorAll('.sb-item.sb-selected').length, heading: !!document.querySelector('.sb-props h2'),
+            text: hint?.textContent ?? '', stretched: col && tree ? Math.abs(col.height - tree.height) < 2 : false,
+            centered: box ? Math.abs((txt.left + txt.right) / 2 - (box.left + box.right) / 2) < 2 && Math.abs((txt.top + txt.bottom) / 2 - (box.top + box.bottom) / 2) < 2 : false,
+        };
+    });
+    check('gs: on opening nothing is selected and the properties side explains itself, centered',
+        empty.selected === 0 && !empty.heading && /Eigenschaften/.test(empty.text) && empty.stretched && empty.centered, JSON.stringify(empty));
+    await p.locator('.sb-item').first().focus();
+    await p.keyboard.press('ArrowDown');
+    check('gs: with nothing selected, ArrowDown selects the first row', (await selectedIndex(p)) === 0 && !(await p.locator('.sb-props-empty').count()));
+
     await p.locator('.sb-item', { hasText: 'Familienname' }).first().click();
-    check('gs: selecting shows the properties', (await p.textContent('.sb-props h2')) === 'Textfeld');
+    check('gs: selecting shows the properties', (await p.textContent('.sb-props h2')) === 'Textfeld' && !(await p.locator('.sb-props-empty').count()));
 
     const before = await text(p);
     const title = p.locator('[data-prop="title"] input');

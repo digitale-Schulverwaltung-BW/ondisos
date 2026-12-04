@@ -156,7 +156,7 @@ Links steht der **Aufbau**: oben die Zeile **Formular** (Einstellungen der ganze
 Pflichtfelder tragen ein Sternchen hinter dem Typ. Seiten und Gruppen lassen sich auf- und zuklappen. Ein Element mit einer Meldung der letzten Prüfung ist markiert;
 nach einer Änderung gelten die Meldungen als veraltet, bis Sie erneut prüfen.
 
-Rechts stehen die **Eigenschaften** des gewählten Elements, je eine Zeile mit Bezeichnung und Eingabe. Was eine Eigenschaft bewirkt, erklärt das **(i)** dahinter
+Rechts stehen die **Eigenschaften** des gewählten Elements, je eine Zeile mit Bezeichnung und Eingabe. Beim Öffnen ist noch nichts gewählt; dann steht dort nur ein Hinweis, bis Sie links etwas anklicken (oder im Aufbau eine Pfeiltaste drücken). Was eine Eigenschaft bewirkt, erklärt das **(i)** dahinter
 (Maus darüber; ein Klick hält die Erklärung offen). **Pflichtfeld** sitzt als Schalter neben der Überschrift. Selten gebrauchte Eigenschaften stehen in den Abschnitten
 **Darstellung** sowie **Bedingungen und Berechnung**; sie klappen von selbst auf, wenn dort etwas eingetragen ist.
 

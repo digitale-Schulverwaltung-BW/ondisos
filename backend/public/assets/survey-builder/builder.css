@@ -51,6 +51,21 @@
 .sb-mark { flex: none; }
 
 .sb-props { min-width: 0; }
+
+/* Nothing selected (editor just opened): the hint fills the properties side, centered both ways */
+.sb-props-col:has(> .sb-props > .sb-props-empty) { align-self: stretch; display: flex; flex-direction: column; }
+.sb-props:has(> .sb-props-empty) { flex: 1; display: flex; }
+.sb-props-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 12rem;
+    padding: 2rem;
+    text-align: center;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: .375rem;
+}
 .sb-props .sb-group > summary { cursor: pointer; }
 .sb-palette { max-height: 70vh; overflow: auto; }
 

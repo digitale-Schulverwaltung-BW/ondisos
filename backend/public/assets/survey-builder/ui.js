@@ -290,10 +290,18 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
     tree.addEventListener('keydown', (event) => {
         if (!state.doc) { return; }
         const list = rows();
-        const index = Math.max(0, list.findIndex((r) => state.selected && samePath(r.path, state.selected)));
+        const found = list.findIndex((r) => state.selected && samePath(r.path, state.selected));
+        const index = Math.max(0, found);
         const go = (i) => { if (list[i]) { select(list[i].path, true); } };
         const row = list[index];
         let handled = true;
+        // nothing selected yet (editor just opened): arrow keys select the first row, the other keys do nothing
+        if (found < 0 && ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(event.key) && !event.altKey) {
+            go(0);
+            event.preventDefault();
+            return;
+        }
+        if (found < 0 && !['Home', 'End', 'Tab'].includes(event.key)) { return; }
         switch (event.key) {
         case 'ArrowDown': event.altKey ? doMove(1) : go(index + 1); break;
         case 'ArrowUp': event.altKey ? doMove(-1) : go(index - 1); break;
@@ -337,9 +345,8 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
         props.replaceChildren();
         if (!state.doc) { return; }
         const path = state.selected;
-        if (!path) { props.append(h('p', { class: 'text-muted' }, t('select_hint'))); return; }
-        const value = currentValue(path);
-        if (!value || typeof value !== 'object') { props.append(h('p', { class: 'text-muted' }, t('select_hint'))); return; }
+        const value = path ? currentValue(path) : undefined;
+        if (!value || typeof value !== 'object') { props.append(h('div', { class: 'sb-props-empty text-muted' }, t('select_hint'))); return; }
         if (isChoicePath(path)) { props.append(choiceInfo(path, value)); return; }
         const typeName = typeNameOf(path, value);
         const ctx = {
@@ -903,9 +910,10 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
         main.hidden = !state.doc;
         toolbar.hidden = false;
         if (state.doc) {
-            if (!state.selected || (state.selected.length && currentValue(state.selected) === undefined)) {
-                const first = outline(state.doc)[0];
-                state.selected = first ? (first.implicit ? [] : first.path) : null;
+            // Nothing is selected when the editor opens: the properties side shows what it is for (UX feedback: users did
+            // not see that the right half edits the selected element). A selection that no longer exists ends the same.
+            if (state.selected && state.selected.length && currentValue(state.selected) === undefined) {
+                state.selected = null;
             }
             renderTree();
             renderProps();

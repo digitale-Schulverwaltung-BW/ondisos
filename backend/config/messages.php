@@ -550,7 +550,7 @@ return [
         'loading' => 'Der grafische Editor wird geladen …',
         'implicit_page' => 'Die Elemente dieser Survey stehen direkt im Dokument, ohne Seiten. Sie lassen sich hier bearbeiten; Seiten anlegen geht nur im Tab „JSON".',
         'value' => ['unset' => '(keiner)', 'yes' => 'Ja', 'no' => 'Nein'],
-        'select_hint' => 'Wählen Sie links eine Seite oder ein Element, um es zu bearbeiten.',
+        'select_hint' => 'Wählen Sie links das Formular, eine Seite oder ein Element aus. Hier bearbeiten Sie dann seine Eigenschaften.',
         'keys_hint' => 'Pfeiltasten: Auswahl · Alt + ↑/↓: verschieben, am Rand in die nächste Gruppe oder Seite · Alt + →: in die Gruppe darüber · Alt + ←: aus der Gruppe oder Antwort · Strg + D: duplizieren · Strg + Z: rückgängig · Entf: löschen · Enter: Eigenschaften · Esc: zurück zur Liste (auf dem Mac ⌘ statt Strg)',
         'drag_hint' => 'Mit der Maus: Elemente und Seiten ziehen. Auf eine Seite gezogen landet ein Element an deren Anfang, auf die Mitte einer Gruppe gezogen in der Gruppe.',
         'add_hint' => 'Neue Elemente erscheinen hinter dem gewählten Element, bei einer Seite oder Gruppe an deren Ende. Bausteine kommen auch hinter eine gewählte Gruppe, nicht hinein.',
