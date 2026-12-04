@@ -91,6 +91,7 @@ render('broken', broken, reportBroken);
 render('warn', surveys('ausbildernachmittag'), reportWarn);
 render('nocm', surveys('ausbildernachmittag'), null, { SB_NO_CODEMIRROR: '1' });
 render('live', liveSurvey, null, { SB_LIVE: '1' });
+render('tpllive', empty, null, { SB_LIVE: '1' });
 render('theme', join(repo, 'backend/templates/theme/default.json'), null, { SB_THEME: '1' });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
@@ -1075,6 +1076,28 @@ const selectedIndex = (p) => p.evaluate(() => [...document.querySelectorAll('.sb
     await p.setViewportSize({ width: 1400, height: 1000 });
     check('embed: no console errors and no CSP violation', problems.length === 0, problems.join(' | '));
     if (shots) { await p.screenshot({ path: join(shots, 'embed.png') }); }
+    await context.close();
+}
+
+// ---- an empty survey with the embedded preview: templates in "Struktur", then on to "Vorschau" --------------------------
+{
+    const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+    const problems = [];
+    const p = await context.newPage();
+    p.on('console', (m) => { if (m.type() === 'error' || /content security policy|refused to/i.test(m.text())) { problems.push(m.text().slice(0, 200)); } });
+    p.on('pageerror', (e) => problems.push(`pageerror: ${e.message.slice(0, 200)}`));
+    await p.goto(`${base}/tpllive/index.html`);
+    await p.waitForTimeout(1500);
+    check('tpllive: an empty survey opens in "Struktur" with the templates',
+        await p.$eval('#se-tab-graphic', (e) => e.classList.contains('active')) && (await p.locator('.sb-templates [data-template]').count()) > 0);
+    await p.click('[data-template="schueleranmeldung"]');
+    await p.waitForTimeout(1500);
+    const E = p.frameLocator('.sb-preview-frame').frameLocator('#lp-frame');
+    check('tpllive: after a template the editor shows "Vorschau": preview left, nothing selected, the hint with the order',
+        await p.$eval('#se-tab-preview', (e) => e.classList.contains('active')) && await p.locator('.sb-preview-frame').isVisible()
+        && (await p.locator('.sb-item.sb-selected').count()) === 0 && await p.locator('.sb-props-empty .sb-hint-order').isVisible());
+    check('tpllive: the preview renders the template', (await E.locator('.sd-question').count()) > 0);
+    check('tpllive: no console errors and no CSP violation', problems.length === 0, problems.join(' | '));
     await context.close();
 }
 

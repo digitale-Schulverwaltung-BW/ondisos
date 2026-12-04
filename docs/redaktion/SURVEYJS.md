@@ -73,7 +73,7 @@ Eine Änderung in einem Reiter steht sofort in den anderen. Gespeichert und ver�
    Darunter stehen **Beispiele aus einer Schule** (Berufsschule, Grundschule, VABO, Zusatzqualifikation Fachhochschulreife, Meisterschule). Sie zeigen, wie vollständige Anmeldungen aussehen;
    Links, Bildungsgänge und Texte stammen aus einer bestimmten Schule und müssen angepasst werden.
 
-   Die gewählte Vorlage kommt in den Editor, gespeichert ist noch nichts. Zurück zur Auswahl kommen Sie, indem Sie im Reiter **JSON** den Text löschen.
+   Die gewählte Vorlage kommt in den Editor, und der Editor wechselt in den Reiter **Vorschau**; gespeichert ist noch nichts. Zurück zur Auswahl kommen Sie, indem Sie im Reiter **JSON** den Text löschen.
 4. Anpassen (siehe [Der grafische Editor](#der-grafische-editor)), mindestens den **Link zur Datenschutzerklärung** der Vorlage: Solange er auf `example.com` zeigt, meldet *Prüfen* einen Hinweis.
    Dann **Prüfen**, **Entwurf speichern**, **Vorschau** und **Veröffentlichen** wie bei einem [bestehenden Formular](#bestehendes-formular-ändern).
 5. Einbetten: Standalone `…/index.php?form=<schlüssel>`, WordPress `[ondisos form="<schlüssel>"]`.

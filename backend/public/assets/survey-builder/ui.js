@@ -36,8 +36,9 @@ const stripTags = (html) => String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g
  *          onSelect?:(path:Array|null, doc:object|null) => void, preview?:HTMLElement|null}} options
  *   onSelect: the user selected an element in the tree (click, keyboard, "go to question"); the live preview follows it
  *   preview: the embedded live preview; the left column shows it instead of the tree in the view "preview" (setView)
+ *   onTemplate: a template was chosen in the empty editor (app.js then shows the tab "Vorschau")
  */
-export function createBuilder({ root, bridge, config, page = null, onSelect = () => {}, preview = null }) {
+export function createBuilder({ root, bridge, config, page = null, onSelect = () => {}, preview = null, onTemplate = () => {} }) {
     const t = createT(config.messages ?? {});
     const rules = config.rules;
     const findings = Array.isArray(config.findings) ? config.findings : [];
@@ -578,6 +579,7 @@ export function createBuilder({ root, bridge, config, page = null, onSelect = ()
         render();
         focusSelected();
         say(t('announce.template_used', { name: t(`templates.${tpl.key}.title`) }));
+        onTemplate();
     }
 
     function showJsonTab() {

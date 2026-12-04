@@ -36,6 +36,9 @@ if (root && area && configElement) {
         const builder = createBuilder({
             root, bridge, config, page: document.getElementById('se-page'), preview: frame,
             onSelect: (path, doc) => live?.show(targetOf(doc, path)),
+            // An empty survey opens in "Struktur" (the templates are offered there); with a template there is something to
+            // see, so go on as with any other survey: in the tab "Vorschau"
+            onTemplate: () => { if (frame && !previewTab.classList.contains('active')) { previewTab.click(); } },
         });
 
         // "Vorschau" and "Struktur" open the same pane and only switch its left column; "JSON" leaves the builder.
