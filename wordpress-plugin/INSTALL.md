@@ -20,9 +20,10 @@ Diese Anleitung beschreibt die Installation mit der **fertigen ZIP-Datei**, ohne
 5. [Testen](#testen)
 6. [Aktualisieren](#aktualisieren)
 7. [Fehlersuche](#fehlersuche)
-8. [Unterschrift per Smartphone](#unterschrift-per-smartphone)
-9. [Deinstallation](#deinstallation)
-10. [Sicherheitshinweise](#sicherheitshinweise)
+8. [Firewalls und Sicherheits-Erweiterungen](#firewalls-und-sicherheits-erweiterungen)
+9. [Unterschrift per Smartphone](#unterschrift-per-smartphone)
+10. [Deinstallation](#deinstallation)
+11. [Sicherheitshinweise](#sicherheitshinweise)
 
 ---
 
@@ -140,10 +141,40 @@ Zusätzlich zeigt *Einstellungen → Ondisos* den Verbindungsstatus.
 | Cache-Verzeichnis nicht beschreibbar | Das Plugin arbeitet dann ohne Cache; Schreibrechte auf `wp-content/uploads` prüfen |
 | Kein Button „Auf dem Smartphone unterschreiben“ | Option beim Formular aus (Redaktion), Feld nicht im Format PNG, oder Gerät mit Touchscreen als Haupteingabe (dort wird direkt im Feld unterschrieben) |
 | Dialog oder Smartphone: „Der Dienst ist gerade nicht erreichbar“ | Antwortet `admin-ajax.php?action=ondisos_sig` mit `502` und `{"ok":false,"error":"unavailable"}`, liegt die Ursache zwischen WordPress und Backend: Im `debug.log` steht `Signature handoff (…): backend HTTP …`, die Bedeutung erklärt [Meldungen der Unterschrift per Smartphone](../docs/schul-it/standalone-frontend.md#meldungen-der-unterschrift-per-smartphone). Ist die Antwort eine HTML-Seite oder `403`, blockiert eine Sicherheits-Erweiterung (siehe [Unterschrift per Smartphone](#unterschrift-per-smartphone)) |
+| Absenden: „Ihre Anmeldung wurde nicht übertragen“ mit „HTTP 403“ oder einem anderen HTTP-Code (bis 3.2.2: „Server-Fehler (HTTP 403)“) | Die Antwort war keine JSON-Antwort des Plugins, sondern die Sperrseite einer Firewall oder Sicherheits-Erweiterung: [Firewalls und Sicherheits-Erweiterungen](#firewalls-und-sicherheits-erweiterungen) |
 | Dialog: „Die Seite ist veraltet …“ | Die Seite stammt aus einem Seiten-Cache und ihr Nonce ist abgelaufen (wie beim Absenden): Formularseiten vom Cache ausnehmen oder die Cache-Dauer unter 12 Stunden halten |
 
 Mehr Details liefert das WordPress-Debug-Log (`define('WP_DEBUG', true); define('WP_DEBUG_LOG', true);` in der `wp-config.php`, Ausgabe in `wp-content/debug.log`) und im Browser der Reiter *Netzwerk*
 (Antwort von `admin-ajax.php?action=ondisos_submit`).
+
+## Firewalls und Sicherheits-Erweiterungen
+
+Eine Anmeldung ist für eine Web Application Firewall eine ungewöhnliche Anfrage: ein großer POST an `admin-ajax.php` mit einem JSON-Feld (`survey_data`) und Dateien (Uploads, Unterschriften).
+Regeln gegen Code-Einschleusung schlagen darauf gelegentlich an, ohne dass etwas Gefährliches enthalten ist.
+
+**Erkennen:** Besucher sehen nach dem Absenden „Ihre Anmeldung wurde nicht übertragen“ mit der Zeile „Technische Angabe für die Schule: HTTP 403, <Datum, Uhrzeit>“ (bis 3.2.2: „Server-Fehler (HTTP 403)“). Dieser Hinweis erscheint nur, wenn die Antwort kein JSON ist, also nicht vom Plugin stammt. Mit **Erneut senden** schicken Besucher dieselben Daten noch einmal, etwa nachdem Sie eine Ausnahme eingetragen haben; mit **Angaben ändern** kehren sie ins Formular zurück, z. B. um eine andere Datei anzuhängen. Die Texte stehen unter `submit.*` in `frontend/config/messages.php` und lassen sich in `messages.local.php` anpassen; `contact.support_text` erscheint mit.
+Eigene Ablehnungen des Plugins sind JSON mit einem Text, etwa `403` mit „Sicherheitsvalidierung fehlgeschlagen“ bei abgelaufenem Nonce. Wer gesperrt hat, zeigt das Access-Log des WordPress-Servers:
+
+| Access-Log des WordPress-Servers | Gesperrt hat |
+|---|---|
+| Kein `POST /wp-admin/admin-ajax.php` zur fraglichen Zeit | ein Reverse-Proxy oder eine Firewall davor. Deren Log nennt die Regel (ModSecurity: `[id "…"]` und `Matched Data`) |
+| `403` mit einer HTML-Antwort von mehreren KB | eine Sicherheits-Erweiterung in WordPress oder ein Apache-Modul (z. B. ModSecurity) auf dem WordPress-Server |
+
+Achten Sie beim Vergleich auf die Zeitzone: Proxy-Logs stehen oft in UTC, Apache-Logs in Ortszeit.
+
+**Bekannte Fehlalarme:**
+
+| Regel | Auslöser | Abhilfe |
+|---|---|---|
+| Wordfence: „Malicious File Upload (PHP)“ | Hochgeladene Dateien (Zeugnisse, Fotos): In einigen MB Binärdaten kommt eine Zeichenfolge vor, die wie PHP-Code aussieht | In Wordfence unter *Werkzeuge → Live Traffic* die blockierte Anfrage öffnen und freigeben. Wordfence legt dann eine Ausnahme für `/wp-admin/admin-ajax.php` an (Quelle „Erlaubt über Live Traffic“, Parameter `server.empty`) |
+| Wordfence: Regel auf `request.body[survey_data]` | Antworten im Formular, die wie Code aussehen | Im Dialog zum Fehlalarm freigeben (Quelle „Allowlisted via false positive dialog“) |
+| OWASP Core Rule Set 941130, 941170 (z. B. Sophos-WAF) | Unterschriften als `data:image/png;base64,…` in `survey_data` | Seit 3.2.1 behoben: Unterschriften gehen als Datei |
+
+Die Ausnahmen sind unter *Wordfence → Firewall → Alle Firewall-Optionen → Allowlisted URLs* aufgeführt. Testen Sie danach einmal mit einer Anmeldung mit Upload, am besten von außerhalb des Schulnetzes.
+
+**Warum eine Ausnahme hier vertretbar ist:** Die Regeln schützen davor, dass PHP-Code auf dem WordPress-Server landet und dort ausgeführt wird. Das Plugin speichert weder Uploads noch Formulardaten in WordPress.
+Es reicht die temporäre Datei von PHP direkt an das Backend weiter, die Formulardaten als JSON. Das Backend prüft Typ, Endung und Größe jeder Datei, scannt sie auf Viren (ClamAV, sofern eingeschaltet)
+und legt sie außerhalb des Webroots ab; abrufbar sind sie nur angemeldet über die Verwaltung. Schränken Sie Ausnahmen trotzdem auf `/wp-admin/admin-ajax.php` ein, statt die Firewall abzuschalten.
 
 ## Unterschrift per Smartphone
 
@@ -161,7 +192,7 @@ lässt `admin-ajax.php` davon aus (die übliche Ausnahme der Härtungsanleitunge
 **Sicherheits-Erweiterungen (z. B. Wordfence):** Die neuen Anfragen sehen für eine Web Application Firewall ungewöhnlich aus:
 
 - Die Formularseite fragt `action=ondisos_sig` während des Unterschreibens **alle 3 Sekunden** ab (höchstens 10 Minuten). Ein Rate-Limit der Firewall für `admin-ajax.php` darf das nicht treffen.
-- Das Smartphone sendet die Unterschrift als **Base64-Bild im JSON-Body** (bis etwa 200 KB); Regeln gegen „verdächtige Payloads“ können anschlagen.
+- Das Smartphone sendet die Unterschrift als **PNG-Datei** (Multipart, ab 3.2.1; vorher als Base64-Bild im JSON-Body, das das OWASP Core Rule Set sperrte). Regeln gegen verdächtige Uploads können trotzdem anschlagen, siehe [Firewalls und Sicherheits-Erweiterungen](#firewalls-und-sicherheits-erweiterungen).
 - `action=ondisos_sign` liefert eine vollständige HTML-Seite aus, keine JSON-Antwort.
 
 Blockiert die Firewall, sehen Besucher „Der Dienst ist gerade nicht erreichbar“. Prüfen Sie dann das Protokoll der Firewall (bei Wordfence: *Live Traffic* bzw. die Liste blockierter Anfragen)

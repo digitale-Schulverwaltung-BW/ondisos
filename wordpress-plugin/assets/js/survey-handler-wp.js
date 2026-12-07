@@ -30,13 +30,26 @@ class SurveyHandlerWP extends SurveyHandlerBase {
         } catch (e) {
             this.signatureMessages = {};
         }
+        // Failure box when a submission is stopped on the way: {submit: {…}, contact: {support_text}}
+        try {
+            this.submitMessages = JSON.parse(container.dataset.submitMessages || '{}');
+        } catch (e) {
+            this.submitMessages = {};
+        }
     }
 
-    /** Texts of the signature dialog come from the shortcode (with local overrides); everything else as before. */
+    /** Texts of the signature dialog and the failure box come from the shortcode (with local overrides); everything else as before. */
     msg(key, defaultValue = '') {
         if (key.startsWith('signature.')) {
             const text = this.signatureMessages[key.slice('signature.'.length)];
             if (typeof text === 'string' && text !== '') {
+                return text;
+            }
+        }
+        if (key.startsWith('submit.') || key.startsWith('contact.')) {
+            const [group, name] = key.split('.', 2);
+            const text = (this.submitMessages[group] || {})[name];
+            if (typeof text === 'string') {
                 return text;
             }
         }
@@ -181,10 +194,22 @@ class SurveyHandlerWP extends SurveyHandlerBase {
         const surveyData = this.addSignatureUploads(formData, this._sortDataByQuestionOrder(data, sender));
         formData.append('survey_data', JSON.stringify(surveyData));
 
-        // Submit to server
-        try {
-            const result = await this.submitForm(formData);
+        await this.deliver(formData);
+    }
 
+    /**
+     * Send the submission and show the outcome. Stopped on the way (Wordfence, WAF, proxy, offline): failure box
+     * with "Erneut senden", which calls this again with the same FormData.
+     */
+    async deliver(formData) {
+        const result = await this.submitForm(formData);
+        if (result.transport) {
+            this.showSubmitFailure(result.transport, () => this.deliver(formData));
+            return;
+        }
+        this.restoreCompletedPage();
+
+        try {
             if (!result.success) {
                 this.showError(result.error || 'Ein Fehler ist aufgetreten');
             } else {
@@ -221,9 +246,8 @@ class SurveyHandlerWP extends SurveyHandlerBase {
                 }
             }
         } catch (error) {
-            // Network-level failure (no connection, timeout, etc.)
             console.error('Submission error:', error);
-            this.showError('Netzwerkfehler beim Senden der Anmeldung. Bitte versuchen Sie es erneut.');
+            this.showError('Ein Fehler ist aufgetreten');
         }
     }
 
@@ -231,18 +255,9 @@ class SurveyHandlerWP extends SurveyHandlerBase {
      * Submit form to WordPress AJAX endpoint
      */
     async submitForm(formData) {
-        const response = await fetch(this.ajaxUrl, {
-            method: 'POST',
-            body: formData,
-            credentials: 'same-origin'
-        });
-
-        // Always parse JSON — error messages from the server are in the body,
-        // not the HTTP status. If parsing fails, return a generic error object.
-        return await response.json().catch(() => ({
-            success: false,
-            error: `Server-Fehler (HTTP ${response.status})`
-        }));
+        // ondisos answers JSON also with 4xx (nonce, validation); an HTML page (Wordfence, WAF, proxy) or no answer
+        // comes back as {transport: {status}}
+        return this.postSubmission(this.ajaxUrl, formData, { credentials: 'same-origin' });
     }
 
     /**

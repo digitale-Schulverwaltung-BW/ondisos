@@ -111,6 +111,25 @@ class MessageService
     }
 
     /**
+     * Texts the browser needs when a submission is stopped on the way (WAF, proxy, offline): submit.* and
+     * contact.support_text. The WordPress shortcode passes them as data attribute (the standalone frontend
+     * loads all messages through api/messages.json.php).
+     *
+     * @return array{submit: array<string, string>, contact: array{support_text: string}}
+     */
+    public static function forSubmitFailure(): array
+    {
+        $all = self::getAll();
+        $submit = array_filter(
+            is_array($all['submit'] ?? null) ? $all['submit'] : [],
+            static fn(mixed $text): bool => is_string($text)
+        );
+        $contact = $all['contact']['support_text'] ?? '';
+
+        return ['submit' => $submit, 'contact' => ['support_text' => is_string($contact) ? $contact : '']];
+    }
+
+    /**
      * Load messages from config files
      *
      * Loads base messages from config/messages.php and optional

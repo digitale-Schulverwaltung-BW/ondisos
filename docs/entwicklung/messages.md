@@ -142,7 +142,8 @@ cp messages.example.php messages.local.php
 - `templates.*` - HTML-Templates mit Platzhaltern
 - `email.*` - Email-Templates
 - `validation.*` - Validierungsmeldungen
-- `contact.*` - Kontakt-Informationen
+- `contact.*` - Kontakt-Informationen (`contact.support_text` erscheint auch im Hinweis bei abgewiesener Übermittlung)
+- `submit.*` - Hinweis, wenn eine Anmeldung unterwegs abgewiesen wurde (WAF, Proxy, keine Verbindung); im Plugin über das Datenattribut `data-submit-messages` des Shortcodes
 - `forms.*` - Formular-spezifische Messages
 
 ## Troubleshooting

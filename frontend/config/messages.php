@@ -212,6 +212,32 @@ return [
     ],
 
     /**
+     * Submission stopped on the way (3.2.2): the answer was no ondisos JSON, e.g. the HTML page of a
+     * WAF, Wordfence or proxy, or there was no answer. Shown instead of the "thank you" page, with
+     * "Erneut senden" and "Angaben ändern". Placeholders in "technical": {{detail}} (HTTP status), {{time}}.
+     * Defaults also in survey-handler-base.js (SUBMIT_TEXTS).
+     */
+    'submit' => [
+        'failed_title' => 'Ihre Anmeldung wurde nicht übertragen',
+        'blocked' => 'Ein Sicherheitsfilter der Schule hat die Übermittlung abgewiesen. Ihre Angaben sind noch nicht bei uns angekommen.',
+        'blocked_hint' => 'Haben Sie Dateien angehängt? Gehen Sie mit „Angaben ändern“ zurück und versuchen Sie es mit einer anderen Datei, zum Beispiel einem PDF ohne Passwortschutz oder einem Foto des Dokuments.',
+        'too_large' => 'Die angehängten Dateien sind zusammen zu groß. Ihre Angaben sind noch nicht bei uns angekommen.',
+        'too_large_hint' => 'Gehen Sie mit „Angaben ändern“ zurück und hängen Sie kleinere Dateien an (zum Beispiel Fotos oder Scans in geringerer Auflösung).',
+        'unreachable' => 'Der Server der Schule ist gerade nicht erreichbar. Ihre Angaben sind möglicherweise nicht bei uns angekommen.',
+        'unreachable_hint' => 'Bitte versuchen Sie es in einigen Minuten erneut.',
+        'offline' => 'Es besteht keine Verbindung zum Server. Ihre Angaben sind noch nicht bei uns angekommen.',
+        'offline_hint' => 'Bitte prüfen Sie Ihre Internetverbindung und senden Sie erneut.',
+        'unexpected' => 'Der Server hat unerwartet geantwortet. Ihre Angaben sind möglicherweise nicht bei uns angekommen.',
+        'unexpected_hint' => '',
+        'keep_open' => 'Bitte schließen Sie diese Seite nicht: Ihre Angaben sind nur hier im Browser gespeichert.',
+        'retry' => 'Erneut senden',
+        'retrying' => 'Wird gesendet …',
+        'back' => 'Angaben ändern',
+        'technical' => 'Technische Angabe für die Schule: {{detail}}, {{time}}',
+        'no_connection' => 'keine Verbindung',
+    ],
+
+    /**
      * Contact Information
      * Override these in messages.local.php for site-specific contact info
      */

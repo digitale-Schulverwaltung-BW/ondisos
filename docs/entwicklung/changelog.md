@@ -3,6 +3,11 @@
 Versionsübersicht. 3.2.1 und 3.2.2 sind Zwischenversionen ohne Migration; Details zu 3.2.2: [Release Notes](releases/RELEASE-NOTES-3.2.2.md). Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
 
 
+## 3.2.3 (in Arbeit)
+
+**Funktionen**
+- ✅ Abgewiesene Übermittlung: Ist die Antwort auf das Absenden kein JSON von Ondisos (Sperrseite einer WAF, von Wordfence oder einem Proxy) oder kommt keine Antwort, ersetzt ein Hinweis die Danke-Seite statt „Server-Fehler (HTTP 403)“ bzw. „Netzwerkfehler …“. Er sagt, dass die Angaben noch nicht angekommen sind, je nach Status, was zu tun ist (`403` und andere 4xx: Sicherheitsfilter, andere Datei; `413`: Dateien zu groß; `408`/`429`/5xx: Server nicht erreichbar; keine Antwort: Verbindung prüfen), zeigt `contact.support_text` und eine Zeile „Technische Angabe für die Schule: HTTP 403, <Zeitpunkt>“ für die Suche im Log. **Erneut senden** schickt dieselben Daten noch einmal, **Angaben ändern** führt mit allen Antworten zurück ins Formular (auch über eine Startseite hinweg). Ondisos’ eigene Ablehnungen (JSON, auch mit 4xx) erscheinen wie bisher; im Standalone-Frontend jetzt mit ihrem Text statt „Fehler beim Senden“. Gemeinsam in `survey-handler-base.js` (`postSubmission()`, `submitFailureKind()`, `showSubmitFailure()`), Texte unter `submit.*` in `frontend/config/messages.php`, im Plugin über `data-submit-messages` (`MessageService::forSubmitFailure()`). Tests: `submit-failure.test.mjs`, `SubmitFailureMessagesTest`; im Browser geprüft (Standalone und wp-test, 403 simuliert, erneuter Versand bis ins Backend)
+
 ## 3.2.2
 
 **Ankündigung**

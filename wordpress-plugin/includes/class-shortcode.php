@@ -13,6 +13,7 @@ namespace Ondisos;
 
 use Frontend\Config\FormConfig;
 use Frontend\Config\SurveySource;
+use Frontend\Services\MessageService;
 
 // Exit if accessed directly
 if (!defined('ABSPATH')) {
@@ -136,7 +137,8 @@ class Shortcode
              data-survey-json-id="<?php echo esc_attr($survey_script_id); ?>"
              data-theme-json-id="<?php echo esc_attr($theme_script_id); ?>"
              data-nonce="<?php echo esc_attr($nonce); ?>"
-             data-ajax-url="<?php echo esc_url($ajax_url); ?>"<?php if ($signature_handoff) : ?>
+             data-ajax-url="<?php echo esc_url($ajax_url); ?>"
+             data-submit-messages="<?php echo esc_attr((string)wp_json_encode(MessageService::forSubmitFailure(), JSON_UNESCAPED_UNICODE)); ?>"<?php if ($signature_handoff) : ?>
              data-signature-handoff="1"
              data-signature-nonce="<?php echo esc_attr(wp_create_nonce(Signature_Handler::NONCE_ACTION)); ?>"
              data-signature-url="<?php echo esc_url(Signature_Handler::relay_url()); ?>"

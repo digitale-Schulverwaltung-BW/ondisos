@@ -250,10 +250,22 @@ class SurveyHandler extends SurveyHandlerBase {
             timestamp: new Date().toISOString()
         }));
 
-        // Submit to server
-        try {
-            const result = await this.submitForm(formData);
+        await this.deliver(formData);
+    }
 
+    /**
+     * Send the submission and show the outcome. Stopped on the way (WAF, proxy, offline): failure box with
+     * "Erneut senden", which calls this again with the same FormData.
+     */
+    async deliver(formData) {
+        const result = await this.submitForm(formData);
+        if (result.transport) {
+            this.showSubmitFailure(result.transport, () => this.deliver(formData));
+            return;
+        }
+        this.restoreCompletedPage();
+
+        try {
             if (!result.success) {
                 this.showError(result.error || this.msg('errors.generic_error'));
             } else {
@@ -355,16 +367,8 @@ class SurveyHandler extends SurveyHandlerBase {
         const tenantSlug = this.config.tenantSlug || 'default';
         const url = `save.php?form=${encodeURIComponent(this.config.formKey)}&tenant=${encodeURIComponent(tenantSlug)}`;
 
-        const response = await fetch(url, {
-            method: 'POST',
-            body: formData
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        return await response.json();
+        // ondisos answers JSON also with 4xx (validation, CSRF); anything else comes back as {transport: {status}}
+        return this.postSubmission(url, formData);
     }
 
     /**

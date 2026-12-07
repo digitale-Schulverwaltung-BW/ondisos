@@ -284,6 +284,200 @@ class SurveyHandlerBase {
         }
     }
 
+    // -------------------------------------------------------------------------
+    // Submission stopped on the way (3.2.2)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Texts of the failure box; overridable under "submit.*" in messages.php / messages.local.php.
+     * Placeholders: {{detail}}, {{time}}.
+     */
+    static SUBMIT_TEXTS = {
+        failed_title: 'Ihre Anmeldung wurde nicht übertragen',
+        blocked: 'Ein Sicherheitsfilter der Schule hat die Übermittlung abgewiesen. Ihre Angaben sind noch nicht bei uns angekommen.',
+        blocked_hint: 'Haben Sie Dateien angehängt? Gehen Sie mit „Angaben ändern“ zurück und versuchen Sie es mit einer anderen Datei, zum Beispiel einem PDF ohne Passwortschutz oder einem Foto des Dokuments.',
+        too_large: 'Die angehängten Dateien sind zusammen zu groß. Ihre Angaben sind noch nicht bei uns angekommen.',
+        too_large_hint: 'Gehen Sie mit „Angaben ändern“ zurück und hängen Sie kleinere Dateien an (zum Beispiel Fotos oder Scans in geringerer Auflösung).',
+        unreachable: 'Der Server der Schule ist gerade nicht erreichbar. Ihre Angaben sind möglicherweise nicht bei uns angekommen.',
+        unreachable_hint: 'Bitte versuchen Sie es in einigen Minuten erneut.',
+        offline: 'Es besteht keine Verbindung zum Server. Ihre Angaben sind noch nicht bei uns angekommen.',
+        offline_hint: 'Bitte prüfen Sie Ihre Internetverbindung und senden Sie erneut.',
+        unexpected: 'Der Server hat unerwartet geantwortet. Ihre Angaben sind möglicherweise nicht bei uns angekommen.',
+        unexpected_hint: '',
+        keep_open: 'Bitte schließen Sie diese Seite nicht: Ihre Angaben sind nur hier im Browser gespeichert.',
+        retry: 'Erneut senden',
+        retrying: 'Wird gesendet …',
+        back: 'Angaben ändern',
+        technical: 'Technische Angabe für die Schule: {{detail}}, {{time}}',
+        no_connection: 'keine Verbindung',
+    };
+
+    /** Text for submit.<name>, with {{placeholders}} replaced. */
+    submitText(name, replacements = {}) {
+        let text = this.msg('submit.' + name, SurveyHandlerBase.SUBMIT_TEXTS[name] || '');
+        if (typeof text !== 'string' || text === 'submit.' + name || text.startsWith('[missing')) {
+            text = SurveyHandlerBase.SUBMIT_TEXTS[name] || '';
+        }
+        for (const [key, value] of Object.entries(replacements)) {
+            text = text.split('{{' + key + '}}').join(String(value));
+        }
+        return text;
+    }
+
+    /** contact.support_text, '' if none is set. */
+    contactText() {
+        const marker = '\u0000';
+        const text = this.msg('contact.support_text', marker);
+        return typeof text === 'string' && text !== marker && text !== 'contact.support_text' && !text.startsWith('[missing')
+            ? text.trim() : '';
+    }
+
+    /**
+     * Posts the submission. Never throws: an answer that is not ondisos JSON ({success: true|false, …}) was produced
+     * on the way, by a WAF, a security plugin or a proxy (HTML error page), and comes back as
+     * {success: false, transport: {status}}; status 0 means no answer at all (offline, connection reset).
+     */
+    async postSubmission(url, formData, options = {}) {
+        let response;
+        try {
+            response = await fetch(url, { method: 'POST', body: formData, ...options });
+        } catch (e) {
+            return { success: false, transport: { status: 0 } };
+        }
+        return this.readSubmitResponse(response);
+    }
+
+    /** See postSubmission(). */
+    async readSubmitResponse(response) {
+        const body = await response.json().catch(() => null);
+        if (body && typeof body === 'object' && !Array.isArray(body) && typeof body.success === 'boolean') {
+            return body;
+        }
+        return { success: false, transport: { status: response.status } };
+    }
+
+    /**
+     * What stopped the submission: offline (no answer), too_large (413), unreachable (408, 429, 5xx),
+     * unexpected (2xx/3xx that is no ondisos JSON) or blocked (other 4xx: WAF, Wordfence, proxy rules).
+     */
+    static submitFailureKind(status) {
+        if (!status) return 'offline';
+        if (status === 413) return 'too_large';
+        if (status === 408 || status === 429 || status >= 500) return 'unreachable';
+        if (status < 400) return 'unexpected';
+        return 'blocked';
+    }
+
+    /**
+     * Texts of the failure box for {status}.
+     * @returns {{title: string, text: string, hint: string, contact: string, keepOpen: string, technical: string}}
+     */
+    submitFailureTexts(transport, now = new Date()) {
+        const status = transport && transport.status ? transport.status : 0;
+        const kind = SurveyHandlerBase.submitFailureKind(status);
+        const time = now.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'medium' });
+
+        return {
+            title: this.submitText('failed_title'),
+            text: this.submitText(kind),
+            hint: this.submitText(kind + '_hint'),
+            contact: this.contactText(),
+            keepOpen: this.submitText('keep_open'),
+            technical: this.submitText('technical', {
+                detail: status ? 'HTTP ' + status : this.submitText('no_connection'),
+                time,
+            }),
+        };
+    }
+
+    /**
+     * Shows the failure box in place of the "thank you" page, with "Erneut senden" (sends the same FormData again
+     * through resend()) and "Angaben ändern" (back into the form, all answers kept).
+     *
+     * @param {{status: number}} transport
+     * @param {() => Promise<void>} resend
+     */
+    showSubmitFailure(transport, resend) {
+        const texts = this.submitFailureTexts(transport);
+        const completed = this._root.querySelector('.sd-completedpage');
+        if (!completed) {
+            alert(texts.title + '\n\n' + texts.text);
+            return;
+        }
+        if (this._completedHtml === undefined) {
+            this._completedHtml = completed.innerHTML;
+        }
+
+        const box = document.createElement('div');
+        box.className = 'ondisos-submit-failure';
+        box.setAttribute('role', 'alert');
+        box.style.cssText = 'color: #721c24; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; padding: 16px 20px; text-align: left;';
+
+        const add = (tag, text, css = '') => {
+            if (!text) return null;
+            const el = document.createElement(tag);
+            el.textContent = text;
+            el.style.cssText = css;
+            box.appendChild(el);
+            return el;
+        };
+        add('strong', texts.title, 'display: block; font-size: 1.1em;');
+        add('p', texts.text, 'margin: 8px 0 0;');
+        add('p', texts.hint, 'margin: 8px 0 0;');
+        add('p', texts.contact, 'margin: 8px 0 0;');
+        add('p', texts.keepOpen, 'margin: 8px 0 0;');
+
+        const buttons = document.createElement('div');
+        buttons.style.cssText = 'margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;';
+        const button = (label, primary) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            b.style.cssText = primary
+                ? 'padding: 10px 20px; background: #1976d2; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;'
+                : 'padding: 10px 20px; background: #fff; color: #1976d2; border: 1px solid #1976d2; border-radius: 4px; cursor: pointer;';
+            buttons.appendChild(b);
+            return b;
+        };
+        const retry = button(this.submitText('retry'), true);
+        const back = this.survey && typeof this.survey.clear === 'function' ? button(this.submitText('back'), false) : null;
+        box.appendChild(buttons);
+
+        add('p', texts.technical, 'margin: 12px 0 0; font-size: 0.85em; color: #6c757d;');
+
+        retry.addEventListener('click', async () => {
+            retry.disabled = true;
+            if (back) back.disabled = true;
+            retry.textContent = this.submitText('retrying');
+            await resend();
+        });
+        if (back) {
+            back.addEventListener('click', () => {
+                this._completedHtml = undefined;
+                // Keeps the answers and the current (last) page; completing again submits anew.
+                // Surveys with a start page return to it: pass it again (its answers are kept) and back to the page.
+                const page = this.survey.currentPageNo;
+                this.survey.clear(false, false);
+                if (this.survey.state === 'starting' && this.survey.start()) {
+                    this.survey.currentPageNo = page;
+                }
+            });
+        }
+
+        completed.replaceChildren(box);
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /** After a successful resend: the "thank you" page as SurveyJS rendered it. */
+    restoreCompletedPage() {
+        if (this._completedHtml === undefined) return;
+        const completed = this._root.querySelector('.sd-completedpage');
+        if (completed) {
+            completed.innerHTML = this._completedHtml;
+        }
+        this._completedHtml = undefined;
+    }
+
     /**
      * Prefill data for this survey from the page address, in priority order:
      * 1. #prefill=<base64url JSON> in the fragment (links generated since 3.2.0; never sent to a server)
