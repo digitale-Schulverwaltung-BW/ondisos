@@ -3,7 +3,7 @@
  * Plugin Name: ondisos - Onboarding Digital Souverän + Open Source
  * Plugin URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos
  * Description: SurveyJS-based Schulanmeldungs-System with secure backend submission
- * Version: 3.2.2
+ * Version: 3.2.3
  * Requires at least: 5.8
  * Requires PHP: 8.1
  * Update URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos
@@ -46,7 +46,7 @@ if (defined('ONDISOS_PLUGIN_FILE')) {
 }
 
 // Plugin version
-define('ONDISOS_PLUGIN_VERSION', '3.2.2');
+define('ONDISOS_PLUGIN_VERSION', '3.2.3');
 
 // Plugin paths
 define('ONDISOS_PLUGIN_FILE', __FILE__);

@@ -4,7 +4,7 @@ Tags: forms, survey, surveyjs, registration, anmeldung, Schule
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 3.2.2
+Stable tag: 3.2.3
 License: MIT
 License URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/blob/main/LICENSE
 
@@ -97,6 +97,10 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 
 == Changelog ==
 
+= 3.2.3 =
+* Weist eine Firewall oder Sicherheits-Erweiterung (z. B. Wordfence) die Anmeldung ab oder ist der Server nicht erreichbar, sehen Besucher statt „Server-Fehler (HTTP 403)“ einen Hinweis: die Angaben sind noch nicht angekommen, was zu tun ist, Kontakt (contact.support_text) und Zeitpunkt mit HTTP-Status für die Suche im Log. „Erneut senden“ schickt dieselben Daten noch einmal, „Angaben ändern“ führt mit allen Antworten zurück ins Formular. Texte unter submit.* in messages.php, anpassbar in messages.local.php
+* Anleitung: Abschnitt „Firewalls und Sicherheits-Erweiterungen“ in INSTALL.md, mit den Wordfence-Ausnahmen für bekannte Fehlalarme
+
 = 3.2.2 =
 * Sicherheit: Pflicht-Einwilligungen (Felder consent_*) werden beim Absenden wieder auf dem Server geprüft. In 3.2.0 und 3.2.1 lud das Plugin dafür nur die Konfiguration ohne Survey; ohne Survey-Datei im Frontend entfiel die Prüfung. Jetzt prüft es gegen die veröffentlichte Survey aus dem Backend
 * Ein Formular, dessen Survey oder Theme noch aus einer Datei in frontend/surveys/ kommt, erzeugt eine Warnung im PHP-Fehlerlog („SurveySource: DEPRECATED file fallback …“). Der Datei-Fallback entfällt mit 3.3
@@ -141,6 +145,9 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 * Prefill über einfache URL-Parameter, dynamische Platzhalter (`placeholderExpression`)
 
 == Upgrade Notice ==
+
+= 3.2.3 =
+Verständlicher Hinweis mit „Erneut senden“, wenn eine Firewall die Anmeldung abweist; die Angaben gehen dabei nicht mehr verloren. Keine Konfigurationsänderung nötig; Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.
 
 = 3.2.2 =
 Sicherheitsupdate, für alle Installationen mit 3.2.0 oder 3.2.1 empfohlen: Pflicht-Einwilligungen werden wieder auf dem Server geprüft. Keine Konfigurationsänderung nötig; Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.

@@ -13,5 +13,5 @@ namespace App\Config;
  */
 final class Version
 {
-    public const CURRENT = '3.2.2';
+    public const CURRENT = '3.2.3';
 }
