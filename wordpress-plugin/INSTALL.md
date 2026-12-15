@@ -66,13 +66,13 @@ Die ZIP ist für alle Schulen gleich und enthält keine Zugangsdaten; es ist nic
 Beim **Speichern** einer URL, unter der das Backend nicht antwortet, erscheint eine Warnung (die URL wird trotzdem gespeichert). Ob das Secret zum Tenant passt, zeigt der Verbindungsstatus
 („Secret passt zum Tenant“, ab Backend 3.1) bzw. spätestens das erste Absenden.
 
-**WordPress läuft selbst in Docker?** Dann ist `localhost` der Container, nicht Ihr Rechner, und `http://localhost:9080/api` findet das Backend nicht. Das Plugin warnt in diesem Fall. Passende Adressen:
+**WordPress läuft selbst in Docker?** Dann ist `localhost` der Container, nicht Ihr Rechner, und `http://localhost:9081/api` findet das Backend nicht. Das Plugin warnt in diesem Fall. Passende Adressen:
 
 | Aufbau | Backend API URL |
 |---|---|
-| Backend auf demselben Docker-Host, über einen Port veröffentlicht (Docker Desktop: Mac/Windows) | `http://host.docker.internal:9080/api` |
+| Backend auf demselben Docker-Host, über einen Port veröffentlicht (Docker Desktop: Mac/Windows) | `http://host.docker.internal:9081/api` (API-Port des Backends) |
 | Dasselbe unter Linux | im WordPress-Dienst `extra_hosts: ["host.docker.internal:host-gateway"]` eintragen, dann wie oben |
-| WordPress und Backend teilen ein Docker-Netzwerk | `http://<dienstname>/api`, z. B. `http://backend/api` |
+| WordPress und Backend teilen ein Docker-Netzwerk | `http://<dienstname>:8080/api`, z. B. `http://backend:8080/api` |
 | Backend auf einem anderen Server | dessen Adresse, z. B. `https://backend.example.org/api` |
 
 ## Formular einbinden

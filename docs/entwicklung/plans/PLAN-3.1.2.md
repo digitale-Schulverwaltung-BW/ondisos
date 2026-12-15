@@ -80,7 +80,7 @@ AP1 (CIDR-Hilfsklasse) sowie AP2 und AP2b (Netz-Allowlist, auch ohne Login) sind
 
 ### AP2b – Allowlist für den Betrieb ohne Login (Modell A) – umgesetzt
 
-**Hintergrund:** Ohne Login (`AUTH_ENABLED=false`, Einzelbetrieb) gilt jeder Nutzer als Platform-Admin; der einzige Schutz ist das Netz. Zulässig ist das nur im **Verwaltungsnetz** (Sekretariat und erweiterte Schulleitung, vom Schüler-, Lehrer- und Gästenetz getrennt; [Betriebsmodell](../../betreiber/betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login)).
+**Hintergrund:** Ohne Login (`AUTH_ENABLED=false`, Einzelbetrieb) gilt jeder Nutzer als Platform-Admin; der einzige Schutz ist das Netz. Zulässig ist das nur im **Verwaltungsnetz** (Sekretariat und erweiterte Schulleitung, vom Schüler-, Lehrer- und Gästenetz getrennt; [Betriebsmodell](../../betreiber/betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login)).
 Die Anwendung soll diese Annahme selbst durchsetzen können, damit ein Fehler in der Netzaufteilung nicht sofort alle Daten öffnet. AP2 prüft dagegen nur bei Login und Sitzung; im Modell A gibt es beides nicht.
 
 - **Eine Liste für beide Fälle:** `PLATFORM_ADMIN_ALLOWED_NETWORKS` (AP2) gilt im Modell A für **alle** Browser-Anfragen, da dort jeder Platform-Admin ist. Keine zweite Variable.

@@ -12,7 +12,7 @@ Ohne Docker: [installation-ohne-docker.md](installation-ohne-docker.md).
 |---|---|
 | **Server** | Linux (Ubuntu 22.04 LTS oder Debian 11+ empfohlen), mindestens 2 GB RAM (empfohlen 4 GB), 20 GB freier Speicher |
 | **Docker** | Docker Engine 20.10+ mit **Compose-Plugin ≥ 2.24** (`docker compose version`) |
-| **Netz** | Port 9080 (Backend) für das Frontend bzw. den vorgeschalteten Reverse-Proxy (Einstellung `BACKEND_PORT`, Bindung `BACKEND_BIND`: im Produktions-Overlay standardmäßig nur `127.0.0.1`, für Frontends auf anderen Servern `0.0.0.0` plus Firewall); MySQL wird **nicht** nach außen veröffentlicht |
+| **Netz** | Port 9080 (Verwaltungsoberfläche und API) für Sekretariat und Schulleitung, Port 9081 (nur API) für das Frontend bzw. den vorgeschalteten Reverse-Proxy (Einstellungen `BACKEND_PORT`/`BACKEND_BIND` und `BACKEND_API_PORT`/`BACKEND_API_BIND`: im Produktions-Overlay standardmäßig nur `127.0.0.1`, für andere Server `0.0.0.0` plus Firewall; [Zwei Ports](betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche)); MySQL wird **nicht** nach außen veröffentlicht |
 | **Trennung** | Backend und Frontend nicht auf derselben Maschine betreiben: Die Docker-Volumes sind auf dem Host lesbar, bei einem Einbruch wären die Daten offen |
 
 Docker installieren (Ubuntu/Debian, Skript vorher ansehen; Alternativen: [Docker-Dokumentation](https://docs.docker.com/engine/install/)):
@@ -74,17 +74,17 @@ Das Produktions-Overlay (`docker-compose.prod.yml`) setzt `APP_ENV=production`, 
 bei jedem Neustart des Servers automatisch (`restart: unless-stopped`). Beim Start läuft die Datenbank-Migration; im Log erscheint **`Migration complete`**.
 Ein Frontend-Container wird in Produktion nicht gestartet.
 
-**Erreichbarkeit:** Port 9080 ist im Produktions-Overlay nur auf dem Server selbst (`127.0.0.1`) veröffentlicht. Das passt, wenn ein Reverse-Proxy mit TLS auf demselben Server davor steht.
-Sollen Rechner im Verwaltungsnetz, ein Frontend auf einem anderen Server oder ein Proxy auf einem anderen Server den Port direkt erreichen, setzen Sie in der Root-`.env`
-`BACKEND_BIND=0.0.0.0` (oder die Adresse einer Netzwerkkarte), danach `docker compose up -d backend`, und begrenzen den Port per Firewall auf diese Netze
-([Betriebsmodell](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist)).
+**Erreichbarkeit:** Die Ports 9080 (Oberfläche und API) und 9081 (nur API) sind im Produktions-Overlay nur auf dem Server selbst (`127.0.0.1`) veröffentlicht. Das passt, wenn ein Reverse-Proxy mit TLS auf demselben Server davor steht.
+Sollen andere Rechner die Ports direkt erreichen, setzen Sie in der Root-`.env` `BACKEND_BIND=0.0.0.0` für die Oberfläche (Geräte von Sekretariat und Schulleitung) bzw. `BACKEND_API_BIND=0.0.0.0`
+für die API (Frontend-Server, Proxy auf einem anderen Server), jeweils auch die Adresse einer Netzwerkkarte möglich, danach `docker compose up -d backend`. Begrenzen Sie beide Ports per Firewall auf genau diese Geräte
+([Verwaltungs-DMZ](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login), [Reverse-Proxy](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist)).
 
 Alle weiteren `docker compose`-Befehle dieser Anleitung beziehen sich auf diesen Stack. Praktisch: einmal `export COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`
 setzen, dann genügt `docker compose …` ohne die `-f`-Optionen.
 
 ## 4. Admin-Zugang einrichten
 
-Mit `AUTH_ENABLED=true` (Standard in Produktion) ist ohne Zugang keine Anmeldung möglich. Ohne Login (`AUTH_ENABLED=false`) hat jeder, der die Seite erreicht, alle Rechte; das ist nur im [Verwaltungsnetz](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login) vertretbar.
+Mit `AUTH_ENABLED=true` (Standard in Produktion) ist ohne Zugang keine Anmeldung möglich. Ohne Login (`AUTH_ENABLED=false`) hat jeder, der die Seite erreicht, alle Rechte; das ist nur vertretbar, wenn allein Sekretariat und Schulleitung die Oberfläche erreichen ([Verwaltungs-DMZ](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login)).
 
 ```bash
 docker compose exec backend php scripts/generate-password-hash.php "Ihr-Passwort"
@@ -106,7 +106,7 @@ docker compose exec backend printenv ADMIN_PASSWORD_HASH | tr -d '\n' | wc -c   
 ```
 
 **Anmeldung nur über HTTPS:** Das Produktions-Overlay setzt `SESSION_SECURE=true`; der Browser schickt das Sitzungs-Cookie dann nur über HTTPS (oder an `http://localhost`).
-Rufen Sie die Oberfläche vor dem Einrichten des Reverse-Proxys über `http://<server>:9080` auf, landet jede Anmeldung wieder auf der Login-Seite. Für diesen ersten Test im Verwaltungsnetz
+Rufen Sie die Oberfläche vor dem Einrichten des Reverse-Proxys über `http://<server>:9080` auf, landet jede Anmeldung wieder auf der Login-Seite. Für diesen ersten Test vom Rechner des Sekretariats aus
 tragen Sie `SESSION_SECURE=false` in die Root-`.env` ein (danach `docker compose up -d backend`) und entfernen die Zeile wieder, sobald HTTPS steht ([betrieb.md](betrieb.md#https)).
 
 Weitere Zugänge für einzelne Schulen legen Sie später im Backend an ([MULTI-TENANT.md](MULTI-TENANT.md)).
@@ -164,9 +164,9 @@ lässt sich löschen. Ablauf beim Umstieg von 2.x: [MIGRATION-3.0.md](MIGRATION-
 
 Ab hier geht es mit dem [Betriebsmodell](betriebsmodell.md) weiter: HTTPS einrichten, die API für das Frontend erreichbar machen, die erste Schule anbinden.
 
-> **Nicht ohne Reverse-Proxy veröffentlichen.** Port 9080 spricht unverschlüsseltes HTTP und liefert auch die Verwaltungsoberfläche aus. Ist das Backend nur im **Verwaltungsnetz** (Sekretariat und Schulleitung, vom Schüler- und Lehrernetz getrennt) erreichbar,
-> genügt das für den ersten Test; ohne Login (`AUTH_ENABLED=false`) ist nur dieses Netz zulässig, siehe [Verwaltungsoberfläche: Verwaltungsnetz oder Login](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login). Muss es dagegen von außen erreichbar sein (zum Beispiel für die Frontends externer Schulen), gehört ein Reverse-Proxy davor, der TLS beendet, nur die API-Pfade durchlässt
-> und das Backend sonst unerreichbar macht (Vorgabe `BACKEND_BIND=127.0.0.1` beibehalten). Anleitung: [Betriebsmodell](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist) und [HTTPS in betrieb.md](betrieb.md#https).
+> **Nicht ohne Reverse-Proxy veröffentlichen.** Die Ports 9080 und 9081 sprechen unverschlüsseltes HTTP, 9080 liefert auch die Verwaltungsoberfläche aus. Erreichen nur Sekretariat und Schulleitung Port 9080 und nur der Frontend-Server Port 9081 (**Verwaltungs-DMZ**),
+> genügt das für den ersten Test; ohne Login (`AUTH_ENABLED=false`) ist nur diese Aufstellung zulässig, siehe [Verwaltungsoberfläche: Verwaltungs-DMZ oder Login](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login). Muss die API dagegen von außen erreichbar sein (zum Beispiel für die Frontends externer Schulen), gehört ein Reverse-Proxy vor Port 9081, der TLS beendet,
+> und das Backend sonst unerreichbar macht (Vorgaben `BACKEND_BIND=127.0.0.1` und `BACKEND_API_BIND=127.0.0.1` beibehalten). Anleitung: [Betriebsmodell](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist) und [HTTPS in betrieb.md](betrieb.md#https).
 
 ## Virenscan (optional)
 

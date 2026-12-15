@@ -3,6 +3,15 @@
 Versionsübersicht. 3.2.1, 3.2.2 und 3.2.3 sind Zwischenversionen ohne Migration; Details zu 3.2.2: [Release Notes](releases/RELEASE-NOTES-3.2.2.md). Details zu 3.2.0: [Release Notes](releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2.md](../betreiber/MIGRATION-3.2.md). Details zu 3.1.2: [Release Notes](releases/RELEASE-NOTES-3.1.2.md). Details zu 3.1: [Release Notes](releases/RELEASE-NOTES-3.1.0.md), [PLAN-3.1.md](plans/PLAN-3.1.md).
 
 
+## 3.3.0 (in Arbeit)
+
+**Sicherheit**
+- ✅ Eigener Port nur für die API: Der Backend-Container bedient auf Port 8080 (Host: `BACKEND_API_PORT`, Standard 9081, Bindung `BACKEND_API_BIND`, wie `BACKEND_BIND` standardmäßig `127.0.0.1`) ausschließlich `/api/form-config.php`, `forms.php`, `health.php`, `signature-handoff.php`, `submit.php`, `upload.php` und `/pdf/download.php`; Oberfläche, Login und `assets/` antworten `403`. Ein zweiter VirtualHost in `docker/apache/000-default.conf` mit `<LocationMatch>`; zusätzlich setzt er `ONDISOS_LISTENER=api`, und `bootstrap.php` weist dort alles außer `App\Utils\ApiListener::SCRIPTS` vor Sitzung und Datenbank mit `404` ab (Text `errors.api_port_only`). Port 9080 liefert die API weiter, bestehende Frontends laufen unverändert. Das Entwicklungs-Frontend nutzt jetzt `http://backend:8080/api`. Test: `ApiListenerTest` (auch Abgleich mit der Apache-Konfiguration); im Container geprüft: beide Ports per `curl`, Formular laden, Anmelden und PDF-Download über den API-Port, Nginx-Beispiel vor Port 9081
+
+**Dokumentation**
+- ✅ Betriebsmodell: **Verwaltungs-DMZ** statt Verwaltungsnetz. Das Backend steht in einem eigenen Segment, die Oberfläche (Port 9080) erreichen nur Sekretariat und Schulleitung, der Frontend-Server nur den API-Port 9081; Abschnitte [Zwei Ports](../betreiber/betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche) und [Die Verwaltungs-DMZ](../betreiber/betriebsmodell.md#die-verwaltungs-dmz), Überschrift „Verwaltungsoberfläche: Verwaltungs-DMZ oder Login“ (Links angepasst). Installation (mit und ohne Docker), Betrieb, Mehrschul-Betrieb, Notfall, Plugin-Anleitung, `.env`-Vorlagen und die Grafiken `architektur-ueberblick.svg`, `deployment-netzwerk.svg` nachgezogen; `/api/signature-handoff.php` fehlte in der Pfadtabelle
+- ✅ [PLAN-container-trennung.md](plans/PLAN-container-trennung.md): API und Oberfläche in getrennten Containern mit eingeschränktem Datenbank-Benutzer (Entwurf, für ein späteres Release)
+
 ## 3.2.3
 
 **Funktionen**

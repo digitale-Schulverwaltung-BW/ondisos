@@ -28,7 +28,7 @@ Datenisolierung pro Schule (*Tenant*). Dieses Dokument ist die Betriebsanleitung
 
 | Modus | Konfiguration | Beschreibung |
 |-------|--------------|--------------|
-| **Single-Tenant** (Standard) | `MULTI_TENANT_ENABLED=false` (oder nicht gesetzt) | Eine Schule. Login über `AUTH_ENABLED` (Standard der Vorlage: `true`; `false` nur im [Verwaltungsnetz](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login)), keine Tenant-Oberfläche. Alle Anmeldungen gehören zu Tenant 1 ("Default"). |
+| **Single-Tenant** (Standard) | `MULTI_TENANT_ENABLED=false` (oder nicht gesetzt) | Eine Schule. Login über `AUTH_ENABLED` (Standard der Vorlage: `true`; `false` nur in der [Verwaltungs-DMZ](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login)), keine Tenant-Oberfläche. Alle Anmeldungen gehören zu Tenant 1 ("Default"). |
 | **Multi-Tenant** | `MULTI_TENANT_ENABLED=true` | Mehrere Schulen. Login ist **erzwungen**; Platform-Admin verwaltet Tenants, Tenant-Admins sehen nur die Daten ihrer Schule. |
 
 Das Schema ist in beiden Modi identisch: Die Tabellen `tenants`, `tenant_admins` und
@@ -137,7 +137,7 @@ und das **Passwort zurücksetzen**.
 setzen Sie sie mit **„2FA zurücksetzen“** zurück ([zwei-faktor.md](zwei-faktor.md#wiederherstellung)). Wer sie für alle Schul-Admins vorschreiben will, setzt `TWO_FACTOR_REQUIRED=tenants` (oder `all`).
 
 **Netz-Allowlist je Schule:** Auf der Tenant-Seite begrenzt die Karte „Admin-Zugang nur aus bestimmten Netzen“ Anmeldung und Sitzungen der Admins dieser Schule auf bestimmte Netze (IP-Adressen oder CIDR, eine je Zeile; leer = keine Einschränkung). Nur Platform-Admins können sie ändern.
-Prüfen Sie zuvor, aus welchem Netz die Schule tatsächlich zugreift (Schul-IT fragen; hinter einem Proxy zählt `TRUSTED_PROXIES`). Notausstieg: `php clear-network-restriction.php <slug>` ([notfall.md](notfall.md#aussperrung-durch-die-netz-einschränkung)). Siehe auch [betriebsmodell.md](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login).
+Prüfen Sie zuvor, aus welchem Netz die Schule tatsächlich zugreift (Schul-IT fragen; hinter einem Proxy zählt `TRUSTED_PROXIES`). Notausstieg: `php clear-network-restriction.php <slug>` ([notfall.md](notfall.md#aussperrung-durch-die-netz-einschränkung)). Siehe auch [betriebsmodell.md](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login).
 
 ### Tenant löschen
 
@@ -224,7 +224,7 @@ Frontend BSZ Karlsruhe          Frontend Gymnasium Ettlingen
          | X-Signature (Secret BSZ)      | X-Signature (Secret Gym)
          └───────────────┬───────────────┘
                          ▼
-               Backend (Intranet)
+               Backend (API-Port)
                backend.gemeinde.de
                ├── Tenant: bsz-karlsruhe
                └── Tenant: gym-ettlingen

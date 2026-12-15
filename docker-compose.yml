@@ -12,6 +12,7 @@ services:
     restart: unless-stopped  # Auto-start after reboot (remove for dev if desired)
     ports:
       - "9080:80"  # Change to something else if 9080 is in use
+      - "9081:8080"  # API only (frontend servers); admin interface answers 403 here
     volumes:
       - ./backend:/var/www/html
       - backend-uploads:/var/www/html/uploads
@@ -68,7 +69,7 @@ services:
     volumes:
       - ./frontend:/var/www/html
     environment:
-      - BACKEND_API_URL=http://backend/api
+      - BACKEND_API_URL=http://backend:8080/api  # API-only port, as in production
       # Tenant this frontend belongs to + its API secret (signs requests to the backend).
       # After migrate.php, tenant 1 ("default") uses API_SECRET_KEY as its secret.
       - TENANT_SLUG=${TENANT_SLUG:-default}

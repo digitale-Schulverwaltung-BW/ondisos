@@ -92,10 +92,33 @@ Das Backend liegt unter `backend/public`. Beispiel Apache:
 
     <Directory /var/www/ondisos/backend/public>
         AllowOverride All
-        Require ip 192.168.0.0/16        # nur Intranet; bei Frontend außerhalb: siehe Betriebsmodell
+        Require ip 10.10.0.0/24          # nur Sekretariat und Schulleitung (Beispiel)
     </Directory>
 </VirtualHost>
 ```
+
+**Eigener Port für die API (empfohlen, ab 3.3.0):** Ein zweiter VirtualHost liefert nur die Pfade, die die Frontends brauchen; geben Sie den Frontend-Servern nur diesen Port frei
+([Zwei Ports](betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche)). `SetEnv ONDISOS_LISTENER api` lässt die Anwendung zusätzlich alles andere mit `404` abweisen:
+
+```apache
+Listen 8080
+<VirtualHost *:8080>
+    ServerName backend.example.org
+    DocumentRoot /var/www/ondisos/backend/public
+    SetEnv ONDISOS_LISTENER api
+
+    <Directory /var/www/ondisos/backend/public>
+        Options -Indexes
+        AllowOverride None
+        Require all denied
+    </Directory>
+    <LocationMatch "^/(api/(form-config|forms|health|signature-handoff|submit|upload)\.php|pdf/download\.php)$">
+        Require all granted
+    </LocationMatch>
+</VirtualHost>
+```
+
+Dieselbe Konfiguration nutzt das Docker-Image (`backend/docker/apache/000-default.conf`).
 
 **HTTPS ist Pflicht** (Zertifikat, Redirect, HSTS): [betrieb.md](betrieb.md#https). Wie das Frontend das Backend erreicht und welche Pfade es braucht:
 [Betriebsmodell](betriebsmodell.md#netzwerk-was-muss-erreichbar-sein).

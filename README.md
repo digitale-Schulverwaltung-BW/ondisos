@@ -30,7 +30,7 @@ im geschützten Backend, druckt sie aus oder lädt sie als Excel-Datei herunter 
 
 - **Formulare ohne Programmierung.** Grafischer Editor im Backend mit Vorlagen, Bausteinen für Schulanmeldungen (Feldnamen für ASV-BW), Hilfe bei Bedingungen und Live-Vorschau – mit Prüfung, Entwurf, Verlauf und Wiederherstellen. Farben und Schrift der Formulare lassen sich ebenfalls im Backend anpassen.
 - **Eine Installation, mehrere Schulen.** Ein Backend bedient viele Schulen (*Mandanten*), strikt voneinander getrennt – etwa für einen Schulträger oder ein Medienzentrum.
-- **Öffentliches Frontend, geschütztes Backend.** Das Formular läuft auf der Schulwebsite (WordPress-Plugin oder eigenständig), die Daten liegen im Intranet. Beide sind per signierter API verbunden.
+- **Öffentliches Frontend, geschütztes Backend.** Das Formular läuft auf der Schulwebsite (WordPress-Plugin oder eigenständig), die Daten liegen auf einem Server, den nur Sekretariat und Schulleitung erreichen (Verwaltungs-DMZ). Beide sind per signierter API über einen eigenen Port verbunden, der nichts anderes ausliefert.
 - **Bestätigung für die Anmeldenden.** PDF mit Schul-Logo und Farbe, optional mit angehängtem Merkblatt.
 - **Datenschutz im Blick.** Lokale Schriften, keine externen CDNs, Virenscan der Uploads im eigenen Netz, Audit-Log, automatisches Löschen archivierter Einträge.
 
@@ -60,7 +60,7 @@ Das vollständige Verzeichnis aller Dokumente steht in **[docs/README.md](docs/R
 ## Architektur in Kürze
 
 <p align="center">
-  <img src="docs/img/architektur-ueberblick.svg" alt="Architektur: Frontend im Internet ruft per signierter API das Backend im Intranet auf" width="640">
+  <img src="docs/img/architektur-ueberblick.svg" alt="Architektur: Frontend im Internet ruft per signierter API das Backend in der Verwaltungs-DMZ auf" width="640">
 </p>
 
 Das Frontend zeigt die Formulare und nimmt Eingaben entgegen, das Backend speichert, prüft und verwaltet.
@@ -69,7 +69,7 @@ Details: [Betriebsmodell](docs/betreiber/betriebsmodell.md) · [Architektur](doc
 
 ## Schnellstart (Backend mit Docker)
 
-Voraussetzungen: Docker mit Compose-Plugin, `openssl`, ein Server im Intranet. Eine Schule, ein Server – so sieht der kürzeste Weg aus:
+Voraussetzungen: Docker mit Compose-Plugin, `openssl`, ein Server in der Verwaltungs-DMZ ([Betriebsmodell](docs/betreiber/betriebsmodell.md#die-verwaltungs-dmz)). Eine Schule, ein Server – so sieht der kürzeste Weg aus:
 
 ```bash
 git clone https://github.com/digitale-Schulverwaltung-BW/ondisos.git && cd ondisos

@@ -34,6 +34,14 @@ spl_autoload_register(function (string $class) {
     }
 });
 
+// API-only port (8080 in the Docker image): nothing but the frontend API, before any session or DB access.
+// Apache already filters the paths; this catches a changed web server config.
+if (App\Utils\ApiListener::refuses($_SERVER)) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit(App\Services\MessageService::get('errors.api_port_only'));
+}
+
 // Load environment variables
 $envFile = __DIR__ . '/../.env';
 if (file_exists($envFile)) {

@@ -116,7 +116,7 @@ docker compose exec backend ps aux
 | Tenant-Admins | Oberfläche | *Tenants → Schule → Administratoren → Passwort zurücksetzen* oder deaktivieren |
 | Server-Zugänge (SSH-Schlüssel, Sudo-Passwörter) | Server | durch den Systemadministrator |
 
-**Zugang eingrenzen:** Setzen Sie bis zur Klärung `PLATFORM_ADMIN_ALLOWED_NETWORKS` (und die Netze der Schulen unter *Tenants*) auf das Verwaltungsnetz; laufende Sitzungen aus anderen Netzen enden damit beim nächsten Seitenaufruf.
+**Zugang eingrenzen:** Setzen Sie bis zur Klärung `PLATFORM_ADMIN_ALLOWED_NETWORKS` (und die Netze der Schulen unter *Tenants*) auf die Geräte von Sekretariat und Schulleitung; laufende Sitzungen aus anderen Netzen enden damit beim nächsten Seitenaufruf.
 Alle Sitzungen beenden Sie, indem Sie den Container neu erstellen (`docker compose up -d --force-recreate backend`; die Sitzungsdateien liegen im Container, nicht in einem Volume). Ohne das enden sie spätestens nach `SESSION_LIFETIME` (Standard eine Stunde).
 
 **Neu aufsetzen** (wenn der Server selbst als kompromittiert gilt): neuen Server nach [installation.md](installation.md) aufbauen, **nur die Datenbank** aus einer Sicherung vor dem Vorfall einspielen

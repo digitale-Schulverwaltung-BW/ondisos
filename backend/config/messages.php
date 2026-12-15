@@ -51,6 +51,7 @@ return [
         'invalid_id' => 'Ungültige ID',
         'invalid_status' => 'Ungültiger Status',
         'status_update_failed' => 'Status-Änderung fehlgeschlagen',
+        'api_port_only' => 'Über diesen Port ist nur die Schnittstelle für die Frontends erreichbar.',
     ],
 
     /**

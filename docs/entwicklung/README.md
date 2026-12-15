@@ -5,7 +5,7 @@ Diese Seite ist der Einstieg für Entwickler\*innen. Die Doku für Betreiber, Sc
 die Projektübersicht in der [README](../../README.md). Die Arbeitsregeln für KI-Assistenten stehen kurz gefasst in [CLAUDE.md](../../CLAUDE.md).
 
 **Stack:** PHP 8.2+ (Backend, Clean MVC mit Service Layer), MySQL/MariaDB, Vanilla JavaScript, SurveyJS, Bootstrap 5; Frontend als Standalone-PHP **oder** WordPress-Plugin.
-**Betrieb:** Frontend öffentlich (Schulwebsite), Backend im Intranet (Verwaltungsoberfläche, API, Datenbank, Virenscan). Details: [Betriebsmodell](../betreiber/betriebsmodell.md).
+**Betrieb:** Frontend öffentlich (Schulwebsite), Backend in der Verwaltungs-DMZ (Verwaltungsoberfläche auf Port 9080, API zusätzlich allein auf Port 9081, Datenbank, Virenscan). Details: [Betriebsmodell](../betreiber/betriebsmodell.md).
 
 ## Kernkonzepte
 
@@ -91,7 +91,7 @@ Mehr: [Tests](tests.md) · [Docker für die Entwicklung](docker-entwicklung.md) 
 
 - Der E-Mail-Versand nutzt PHP `mail()` (SMTP ist geplant); die Benachrichtigung geht vom **Frontend-Server** aus und enthält die Angaben der Anmeldung.
 - `GET /api/form-config.php` ist per Tenant-Slug ohne Signatur abrufbar (liefert z. B. `notify_email`): keine Geheimnisse in `config_json`.
-- Ohne Login (`AUTH_ENABLED=false`, Einzelbetrieb) haben alle Nutzer des Netzes die Platform-Rolle und das Audit-Log nennt keinen Benutzer: nur im **Verwaltungsnetz** (Sekretariat/Schulleitung) zulässig, sonst Login ([Betriebsmodell](../betreiber/betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login)); `PLATFORM_ADMIN_ALLOWED_NETWORKS` begrenzt auch den Betrieb ohne Login auf das Verwaltungsnetz (leer = keine Einschränkung).
+- Ohne Login (`AUTH_ENABLED=false`, Einzelbetrieb) haben alle, die die Oberfläche erreichen, die Platform-Rolle und das Audit-Log nennt keinen Benutzer: nur zulässig, wenn allein Sekretariat und Schulleitung die Oberfläche erreichen (**Verwaltungs-DMZ**), sonst Login ([Betriebsmodell](../betreiber/betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login)); `PLATFORM_ADMIN_ALLOWED_NETWORKS` begrenzt auch den Betrieb ohne Login auf diese Geräte (leer = keine Einschränkung). Der API-Port (Container-Port 8080, `App\Utils\ApiListener`) liefert nur die Frontend-API; `bootstrap.php` antwortet dort auf alles andere mit `404`.
 - Signaturformat 2 (Zeitstempel, Nonce, Dateihash) ist Standard und seit 3.2.0 auch der Modus (`API_SIGNATURE_MODE=strict`); Format 1 wird nur mit ausdrücklich gesetztem `compat` noch akzeptiert (Replay möglich); HTTPS zwischen Frontend und Backend ist Pflicht. Die Uhren beider Server dürfen höchstens 5 Minuten abweichen ([sicherheit.md](sicherheit.md#signierte-api-signaturformat-2-312)).
 - `seed-forms.php` überschreibt vorhandene Einträge nie; bestehende Formulare ändern die Schulen im Backend.
 - Surveys liegen im Backend (`form_resources`) **oder** als Datei im Frontend (Fallback, entfällt mit 3.3); wer beides pflegt, sieht die Datenbank-Fassung. `import-surveys.php` überträgt die Dateien. Jeden Rückgriff auf eine Datei meldet `Frontend\Config\SurveySource` ab 3.2.2 im PHP-Fehlerlog („DEPRECATED file fallback“, einmal je Formular und Anfrage, mit Tenant-Slug); so sehen Betreiber, ob sie noch betroffen sind.

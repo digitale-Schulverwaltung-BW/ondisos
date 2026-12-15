@@ -107,7 +107,7 @@ Gelöschte und abgelaufene Anmeldungen sind in alten Dumps noch enthalten.
 
 Zwischen Frontend und Backend ist **HTTPS Pflicht**: Die API-Signaturen (Format 2, ab 3.1.2) tragen Zeitstempel und Einmal-Kennung, der Inhalt selbst läuft aber im Klartext, solange kein TLS davor steht; das alte Format 1 (Modus `compat`) schützt nicht vor Wiederholung. Die Admin-Oberfläche überträgt Passwörter und Einmal-Codes.
 
-**Docker-Stack: TLS am Reverse-Proxy.** Der Container spricht HTTP (Port 9080); davor steht Nginx, Caddy oder Traefik. Das ist **Pflicht**, sobald das Backend nicht nur im vertrauenswürdigen Intranet erreichbar ist ([Begründung und Checkliste](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist)). Läuft der Proxy auf demselben Server, genügt die Vorgabe des Produktions-Overlays: Der Backend-Port ist nur auf `127.0.0.1` veröffentlicht (`BACKEND_BIND`, ab 3.2.0). Beispiel Nginx:
+**Docker-Stack: TLS am Reverse-Proxy.** Der Container spricht HTTP (Port 9080 für die Oberfläche, Port 9081 nur für die API); davor steht Nginx, Caddy oder Traefik. Das ist **Pflicht**, sobald das Backend aus einem Netz erreichbar ist, dem Sie nicht vollständig vertrauen ([Begründung und Checkliste](betriebsmodell.md#reverse-proxy-pflicht-sobald-das-backend-nicht-nur-intern-erreichbar-ist)). Läuft der Proxy auf demselben Server, genügt die Vorgabe des Produktions-Overlays: Der Backend-Port ist nur auf `127.0.0.1` veröffentlicht (`BACKEND_BIND`, ab 3.2.0). Beispiel Nginx:
 
 ```nginx
 server {
@@ -215,7 +215,7 @@ Ab 3.1.2 gibt es drei Schalter in der `.env`, die zusammen den Zugang schützen:
 
 | Schutz | Einstellung | Beschreibung |
 |---|---|---|
-| **Netz-Allowlist** | `PLATFORM_ADMIN_ALLOWED_NETWORKS` (Platform-Admins, und ohne Login jede Anfrage); Liste je Schule unter *Tenants* | nur Anmeldungen und Sitzungen aus erlaubten Netzen; leer = keine Einschränkung ([Betriebsmodell](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login)) |
+| **Netz-Allowlist** | `PLATFORM_ADMIN_ALLOWED_NETWORKS` (Platform-Admins, und ohne Login jede Anfrage); Liste je Schule unter *Tenants* | nur Anmeldungen und Sitzungen aus erlaubten Netzen; leer = keine Einschränkung ([Betriebsmodell](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login)) |
 | **Zwei-Faktor-Anmeldung** | `TWO_FACTOR_REQUIRED`, `TWO_FACTOR_GRACE_LOGINS`, `TWO_FACTOR_KEY` | Authenticator-App; Pflicht für Platform-Admins im Mehrschul-Betrieb ([zwei-faktor.md](zwei-faktor.md)) |
 | **Drosselung** | fest eingebaut | 5 Fehlversuche je IP und Benutzername, 20 je IP innerhalb von 15 Minuten, danach Sperre bis zum Ablauf; ebenso für falsche Codes |
 
@@ -283,12 +283,12 @@ docker compose down           # Container stoppen und entfernen; Volumes (Daten!
 ## Checkliste für den Produktivbetrieb
 
 - [ ] **Secrets:** `DB_PASS`, `MYSQL_ROOT_PASSWORD`, `PDF_TOKEN_SECRET`, `API_SECRET_KEY` selbst erzeugt (`openssl rand -hex 32`), kein Standardwert
-- [ ] **Admin-Zugang:** `ADMIN_PASSWORD_HASH` in einfachen Anführungszeichen, Länge 60 geprüft; starkes Passwort. Ohne Login (`AUTH_ENABLED=false`) nur im **Verwaltungsnetz** (Sekretariat/Schulleitung), und die Trennung vom Schüler- und Lehrernetz ist geprüft ([Betriebsmodell](betriebsmodell.md#verwaltungsoberfläche-verwaltungsnetz-oder-login))
+- [ ] **Admin-Zugang:** `ADMIN_PASSWORD_HASH` in einfachen Anführungszeichen, Länge 60 geprüft; starkes Passwort. Ohne Login (`AUTH_ENABLED=false`) nur in der **Verwaltungs-DMZ**: Port 9080 erreichen allein Sekretariat und Schulleitung, die Sperre für Schüler-, Lehrernetz und Frontend-Server ist geprüft ([Betriebsmodell](betriebsmodell.md#verwaltungsoberfläche-verwaltungs-dmz-oder-login))
 - [ ] **Zwei-Faktor:** `TWO_FACTOR_KEY` gesetzt und mit den `.env`-Dateien gesichert; Platform-Admins haben den Authenticator eingerichtet und Recovery-Codes aufbewahrt ([zwei-faktor.md](zwei-faktor.md)); `TWO_FACTOR_REQUIRED` bewusst gewählt
 - [ ] **Netz-Allowlist** (wo sinnvoll): `PLATFORM_ADMIN_ALLOWED_NETWORKS` und Netze je Schule gesetzt, bei Reverse-Proxy `TRUSTED_PROXIES` geprüft, von außerhalb getestet
 - [ ] **Migration** gelaufen (`Migration complete` im Log), Formulare eingespielt, Testanmeldung durchgespielt (Eintrag, PDF-Download, Upload)
 - [ ] **HTTPS** für Backend und Frontend; `SESSION_SECURE=true`; HSTS erst nach erfolgreichem Test
-- [ ] **Netz:** MySQL und ClamAV nicht veröffentlicht (`docker compose ps`: nur 9080 des Backends); Backend-Oberfläche nur im Intranet, nach außen nur die API-Pfade über einen **Reverse-Proxy**; `BACKEND_BIND` auf der Vorgabe `127.0.0.1`, außer der Proxy oder ein Frontend läuft auf einem anderen Server (dann `0.0.0.0` plus Firewall)
+- [ ] **Netz:** MySQL und ClamAV nicht veröffentlicht (`docker compose ps`: nur 9080 und 9081 des Backends); Port 9080 (Oberfläche) nur für Sekretariat und Schulleitung, der Frontend-Server bzw. **Reverse-Proxy** nur auf Port 9081 (API); `BACKEND_BIND` und `BACKEND_API_BIND` auf der Vorgabe `127.0.0.1`, außer Proxy, Frontend oder Sekretariat greifen von einem anderen Rechner zu (dann `0.0.0.0` bzw. die Netzwerkkarte plus Firewall); `curl -I http://<backend>:9081/login.php` ergibt `403`
 - [ ] **Sicherung:** täglicher Dump, Uploads, `.env`-Dateien separat verschlüsselt; Probe-Restore durchgeführt
 - [ ] **Updates:** Verfahren und Zuständigkeit festgelegt; Docker-Logs begrenzt
 - [ ] **Upload-Limits** auf allen vier Ebenen abgestimmt

@@ -91,6 +91,7 @@ Architektur, Tests, Pipeline, Planung.
 | [plans/PLAN-3.2.0.md](entwicklung/plans/PLAN-3.2.0.md) | Grafischer Survey-Editor im Backend (Entwurf): Umfang, Architektur, Arbeitspakete, Risiken |
 | [plans/PLAN-3.2.0a.md](entwicklung/plans/PLAN-3.2.0a.md) | Unterschrift per Smartphone über QR-Code: Entscheidungen, Ablauf, Absicherung, Arbeitspakete |
 | [plans/PLAN-3.2.0b.md](entwicklung/plans/PLAN-3.2.0b.md) | Theme-Editor im Backend (umgesetzt): Farben und Schrift ohne Kommandozeile ändern, Entscheidungen, Arbeitspakete, Ergebnisse |
+| [plans/PLAN-container-trennung.md](entwicklung/plans/PLAN-container-trennung.md) | Entwurf: API und Verwaltungsoberfläche in getrennten Containern mit eingeschränktem Datenbank-Benutzer (nach dem API-Port aus 3.3.0) |
 | [plans/PLAN-appliance.md](entwicklung/plans/PLAN-appliance.md) | Idee: Backend als Raspberry-Pi-Appliance ohne Shell; Einschätzung, Alternative ohne eingehende Verbindungen, Fragen für die Schulleiter-Tagung |
 | [releases/RELEASE-NOTES-3.2.2.md](entwicklung/releases/RELEASE-NOTES-3.2.2.md) | Was 3.2.2 bringt (Vorschau im Survey-Editor, Sicherheitskorrektur im WordPress-Plugin, Abkündigung des Datei-Fallbacks), Upgrade von 3.2.1 |
 | [releases/RELEASE-NOTES-3.2.0.md](entwicklung/releases/RELEASE-NOTES-3.2.0.md) | Was 3.2.0 bringt (grafischer Editor, Unterschrift per Smartphone, Design), Upgrade von 3.1.2 |
