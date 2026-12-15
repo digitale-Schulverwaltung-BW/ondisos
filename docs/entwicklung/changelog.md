@@ -10,6 +10,7 @@ Versionsübersicht. 3.2.1, 3.2.2 und 3.2.3 sind Zwischenversionen ohne Migration
 
 **Dokumentation**
 - ✅ Betriebsmodell: **Verwaltungs-DMZ** statt Verwaltungsnetz. Das Backend steht in einem eigenen Segment, die Oberfläche (Port 9080) erreichen nur Sekretariat und Schulleitung, der Frontend-Server nur den API-Port 9081; Abschnitte [Zwei Ports](../betreiber/betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche) und [Die Verwaltungs-DMZ](../betreiber/betriebsmodell.md#die-verwaltungs-dmz), Überschrift „Verwaltungsoberfläche: Verwaltungs-DMZ oder Login“ (Links angepasst). Installation (mit und ohne Docker), Betrieb, Mehrschul-Betrieb, Notfall, Plugin-Anleitung, `.env`-Vorlagen und die Grafiken `architektur-ueberblick.svg`, `deployment-netzwerk.svg` nachgezogen; `/api/signature-handoff.php` fehlte in der Pfadtabelle
+- ✅ [MIGRATION-3.3.md](../betreiber/MIGRATION-3.3.md): Update bestehender Installationen (Image neu bauen, Port 9081 frei), Umstellung der Frontends auf den API-Port, Prüfpunkte beim Umzug in eine Verwaltungs-DMZ. Installation: Fehlerbild „Port belegt“ nennt `BACKEND_PORT`/`BACKEND_API_PORT` statt `"9081:80"` (kollidiert jetzt mit dem API-Port)
 - ✅ [PLAN-container-trennung.md](plans/PLAN-container-trennung.md): API und Oberfläche in getrennten Containern mit eingeschränktem Datenbank-Benutzer (Entwurf, für ein späteres Release)
 
 ## 3.2.3

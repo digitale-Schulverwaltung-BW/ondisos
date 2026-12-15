@@ -260,6 +260,7 @@ Ursache bis 3.1.1: Ein Skript, das Sie mit `docker compose exec backend php …`
 
 `docker compose logs backend` zeigt die Ursache. Häufig: `API_SECRET_KEY` ist ein Standardwert (siehe Schritt 2) oder die Datenbank-Zugangsdaten passen nicht (siehe oben).
 
-### Port 9080 ist belegt
+### Port 9080 oder 9081 ist belegt
 
-`Bind for 0.0.0.0:9080 failed: port is already allocated`: Prozess ermitteln (`lsof -i :9080`) oder in `docker-compose.prod.yml` einen anderen Host-Port eintragen (z. B. `"9081:80"`).
+`Bind for 0.0.0.0:9080 failed: port is already allocated`: Prozess ermitteln (`lsof -i :9080`) oder in der Root-`.env` einen anderen Host-Port festlegen, z. B. `BACKEND_PORT=9090`
+(für den API-Port 9081: `BACKEND_API_PORT=9181`), danach `docker compose up -d backend`.
