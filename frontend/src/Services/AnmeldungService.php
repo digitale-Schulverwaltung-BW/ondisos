@@ -6,7 +6,6 @@ declare(strict_types=1);
 namespace Frontend\Services;
 
 use Frontend\Config\FormConfig;
-use Frontend\Utils\ClientIp;
 use Frontend\Utils\ConsentCheck;
 use Frontend\Utils\SignatureUploads;
 
@@ -104,8 +103,6 @@ class AnmeldungService
                 'formular' => $formKey,
                 'version' => $metadata['version'] ?? 'unknown',
                 'submitted_at' => date('c'),
-                'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
-                'ip_address' => $this->getClientIp()
             ])
         ];
 
@@ -248,15 +245,5 @@ class AnmeldungService
     public static function base64UrlEncode(string $data): string
     {
         return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
-    }
-
-    /**
-     * Client IP address; X-Forwarded-For counts only behind a proxy listed in TRUSTED_PROXIES
-     */
-    private function getClientIp(): ?string
-    {
-        $ip = ClientIp::get();
-
-        return filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null;
     }
 }

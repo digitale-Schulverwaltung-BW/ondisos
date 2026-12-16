@@ -229,12 +229,11 @@ try {
     // Set permissions
     chmod($targetPath, 0644);
 
-    // Log upload
+    // Log upload (without the file name: it often contains the applicant's name)
     error_log(sprintf(
-        'File uploaded: Anmeldung=%d, Field=%s, File=%s, Size=%d',
+        'File uploaded: Anmeldung=%d, Field=%s, Size=%d',
         $anmeldungId,
         $fieldname,
-        $safeFilename,
         $file['size']
     ));
     AuditLogger::uploadSuccess($anmeldungId, $safeFilename);

@@ -190,13 +190,8 @@ try {
         throw new RuntimeException(M::get('api.errors.save_failed', 'Failed to save anmeldung'), 500);
     }
 
-    // Log successful submission
-    error_log(sprintf(
-        'New anmeldung submitted: ID=%d, Form=%s, Email=%s',
-        $id,
-        $formKey,
-        $email ?? 'none'
-    ));
+    // Log successful submission (no personal data: the PHP error log is not covered by the deletion periods)
+    error_log(sprintf('New anmeldung submitted: ID=%d, Form=%s', $id, $formKey));
 
     // Prepare response
     $response = [
