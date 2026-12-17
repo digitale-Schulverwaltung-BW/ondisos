@@ -13,7 +13,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Base for form-editor integration tests: two throw-away tenants in the test database.
- * Needs the 3.1 schema (database/schema.sql). Deleting the tenants cascades to all their rows.
+ * Needs the schema of database/schema.sql. Deleting the tenants cascades to their forms, drafts and revisions;
+ * registrations block it (fk_anmeldung_tenant without cascade), so tearDown deletes them first.
  *
  * @group integration
  */
@@ -52,6 +53,9 @@ abstract class FormEditorTestCase extends TestCase
             // A failed test may leave a transaction open.
             @$this->db->rollback();
         }
+        $stmt = $this->db->prepare('DELETE FROM anmeldungen WHERE tenant_id IN (?, ?)');
+        $stmt->bind_param('ii', $this->tenantA, $this->tenantB);
+        $stmt->execute();
         $stmt = $this->db->prepare('DELETE FROM tenants WHERE id IN (?, ?)');
         $stmt->bind_param('ii', $this->tenantA, $this->tenantB);
         $stmt->execute();

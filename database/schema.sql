@@ -115,12 +115,11 @@ CREATE TABLE IF NOT EXISTS anmeldungen (
     INDEX idx_tenant            (tenant_id),
     INDEX idx_tenant_formular   (tenant_id, formular),
     INDEX idx_tenant_status     (tenant_id, status),
-    FOREIGN KEY fk_anmeldung_tenant (tenant_id)
-        REFERENCES tenants(id) ON DELETE CASCADE,
-    -- Second key, as on every installation so far: "FOREIGN KEY fk_anmeldung_tenant" above names only the index, so
-    -- migrate.php always added this constraint as well. Without ON DELETE it blocks deleting a tenant that still
-    -- has registrations.
-    CONSTRAINT fk_anmeldung_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id)
+    -- No cascade: a tenant with registrations (including those in the trash) cannot be deleted. TenantRepository::delete()
+    -- refuses it as well (TenantDeletionPolicy); a cascade would leave the uploaded files of the registrations orphaned
+    -- on disk. Until 3.3 there were two keys here (migration 001 removes the CASCADE one).
+    CONSTRAINT fk_anmeldung_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Seed: default tenant (id=1) so existing data and FK constraint are satisfied.
@@ -183,4 +182,5 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO schema_migrations (version, filename) VALUES
-    ('000', 'baseline 3.3');
+    ('000', 'baseline 3.3'),
+    ('001', '001_anmeldungen_single_tenant_fk.sql');

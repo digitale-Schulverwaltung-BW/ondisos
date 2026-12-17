@@ -35,7 +35,14 @@ Dabei fielen zwei Abweichungen in `schema.sql` auf, die das alte `migrate.php` b
 - `tenants.slug` ist `NOT NULL` mit `UNIQUE` (`uq_tenants_slug`).
 - `anmeldungen` hat zwei Fremdschlüssel auf `tenants`: `FOREIGN KEY fk_anmeldung_tenant (…)` benennt in MySQL nur den Index, die Constraint heißt
   `anmeldungen_ibfk_1` (mit `ON DELETE CASCADE`). `migrate.php` fand deshalb keine Constraint `fk_anmeldung_tenant` und legte sie zusätzlich an, ohne `ON DELETE`.
-  Zusammen verhindern sie, dass ein Tenant mit Anmeldungen gelöscht wird. Datenbanken aus 2.x haben nur die zweite.
+  Zusammen verhindern sie, dass ein Tenant mit Anmeldungen gelöscht wird. Datenbanken aus 2.x haben nur die zweite. Die Baseline hält diesen Stand fest;
+  Migration `001` räumt ihn auf (siehe unten).
+
+## Migrationen
+
+| Version | Datei | Änderung |
+|---|---|---|
+| `001` | `001_anmeldungen_single_tenant_fk.sql` | Genau ein Fremdschlüssel `anmeldungen(tenant_id)` → `tenants(id)`: `fk_anmeldung_tenant` mit `ON DELETE RESTRICT ON UPDATE RESTRICT`. Entfernt jeden anderen (vor allem `anmeldungen_ibfk_1` mit `CASCADE`) und legt den bisherigen `fk_anmeldung_tenant` (`NO ACTION`) neu an, damit neue und migrierte Datenbanken gleich aussehen; der Index `idx_tenant` bleibt. Ein Tenant mit Anmeldungen (auch im Papierkorb) lässt sich damit auch in der Datenbank nicht löschen, wie es `TenantDeletionPolicy` schon vorgibt; ein Kaskaden-Löschen ließe die hochgeladenen Dateien verwaist auf der Platte. |
 
 Die früheren Einzeldateien `database/migrations/add_form_editor_tables.sql` und `add_pdf_config_column.sql` sind in der Baseline aufgegangen und entfallen.
 Die Spalte `anmeldungen.pdf_config` hatte `migrate.php` nie angelegt (nur die Einzeldatei); `LegacySchemaUpgrade` ergänzt sie jetzt.
@@ -92,3 +99,6 @@ Dann läuft weder die Migration noch das Übernehmen von `API_SECRET_KEY` für T
 - Ein echter Lauf gegen MySQL 8.0 (2026-12-17, Wegwerf-Container): leere Datenbank, frisch aus `schema.sql`, 3.2-Installation, 2.x-Datenbank
   (nur `anmeldungen`, mit einer Zeile), jeweils zweiter Lauf ohne Wirkung; ausstehende Dateien, eine fehlerhafte Datei (Abbruch, Datei genannt,
   nach der Korrektur angewendet), eine Datenbank unterhalb der Baseline (Abbruch, nichts eingetragen) und eine gehaltene Sperre (Lauf wartet).
+- Migration `001` (2026-12-17, MySQL 8.0): neue Datenbank, 3.2-Installation mit Anmeldungen, Installation auf Stand `000` und 2.x-Datenbank enden mit genau
+  `fk_anmeldung_tenant RESTRICT RESTRICT`; Schema danach gleich einer Neuinstallation, Daten unverändert, zweiter Lauf ohne Wirkung. `DELETE` eines Tenants mit
+  Anmeldungen scheitert mit Fehler 1451, ohne Anmeldungen gelingt es. Integration: `AnmeldungenTenantKeyTest`.

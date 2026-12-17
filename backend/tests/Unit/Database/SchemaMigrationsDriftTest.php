@@ -69,6 +69,17 @@ class SchemaMigrationsDriftTest extends TestCase
         }
     }
 
+    public function testAnmeldungenHasOneRestrictingKeyToTenants(): void
+    {
+        $definition = $this->tableDefinition('anmeldungen');
+
+        $this->assertSame(1, substr_count($definition, 'FOREIGN KEY'));
+        $this->assertMatchesRegularExpression(
+            '/CONSTRAINT fk_anmeldung_tenant FOREIGN KEY \(tenant_id\)\s+REFERENCES tenants\(id\) ON DELETE RESTRICT ON UPDATE RESTRICT/',
+            $definition
+        );
+    }
+
     public function testComposePassesAutoMigrateToTheBackend(): void
     {
         $compose = (string)file_get_contents(self::ROOT . '/docker-compose.yml');

@@ -53,13 +53,17 @@ Ab 3.3 merkt sich das Backend in der Tabelle `schema_migrations`, welche Schema�
 Existing database without schema_migrations: upgrading to the baseline (baseline 3.3)
 …
 Recorded baseline 000
-Schema is up to date
+Applying migration 001_anmeldungen_single_tenant_fk.sql
+Applied 1 migration(s): 001_anmeldungen_single_tenant_fk.sql
 …
 Migration complete.
 ```
 
 Danach steht in `schema_migrations` die Zeile `000 baseline 3.3`. Endet der Start stattdessen mit `Migration failed: Existing database is not at the baseline`,
 fehlen der Datenbank die genannten Tabellen oder Spalten; Abhilfe unter [Datenbank-Migrationen](betrieb.md#datenbank-migrationen).
+Migration `001` räumt die Fremdschlüssel von `anmeldungen` auf: Übrig bleibt einer ohne Kaskade. Ein Tenant mit Anmeldungen ließ sich schon bisher weder
+in der Oberfläche noch in der Datenbank löschen; das bleibt so, jetzt mit einer einzigen, eindeutig benannten Regel. Bei vielen Anmeldungen dauert der
+Schritt etwas länger, weil MySQL die Tabelle dabei umbaut.
 Neu ist der Schalter `AUTO_MIGRATE` (Root-`.env`, Standard `true`); lassen Sie ihn weg, ändert sich am Start nichts.
 
 ### Ohne Docker
@@ -119,6 +123,7 @@ Die [Installationsanleitung](installation.md) richtet beide Ports ein; das [Betr
 
 ## Zurückrollen
 
-3.3.0 ändert das Datenbankschema bisher nicht; es kommt nur die Tabelle `schema_migrations` hinzu, die 3.2 nicht beachtet. Zurück auf 3.2.x: `git checkout <vorherige-version>`
+3.3.0 fügt die Tabelle `schema_migrations` hinzu, die 3.2 nicht beachtet, und ersetzt die Fremdschlüssel von `anmeldungen` durch einen ohne Kaskade
+(Migration `001`); 3.2 findet ihn unter seinem Namen vor und ändert nichts, Löschen bleibt wie bisher gesperrt. Zurück auf 3.2.x: `git checkout <vorherige-version>`
 und `docker compose up -d --build backend` ([betrieb.md](betrieb.md#docker)). Beim erneuten Update auf 3.3 findet das Backend die Tabelle vor und überspringt den Schritt zur Baseline.
 Haben Sie Frontends bereits auf Port 9081 umgestellt, setzen Sie vorher `BACKEND_API_URL` und die Firewall-Regeln wieder auf Port 9080; 3.2 kennt den API-Port nicht.

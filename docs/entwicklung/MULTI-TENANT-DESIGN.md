@@ -52,7 +52,8 @@ CREATE TABLE form_configs (
     FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
 );
 
--- anmeldungen: tenant_id INT NOT NULL DEFAULT 1 (+ indexes idx_tenant, idx_tenant_formular, idx_tenant_status, FK to tenants)
+-- anmeldungen: tenant_id INT NOT NULL DEFAULT 1 (+ indexes idx_tenant, idx_tenant_formular, idx_tenant_status,
+--   FK fk_anmeldung_tenant to tenants ON DELETE RESTRICT: a tenant with registrations cannot be deleted)
 ```
 
 ### Frontend scope: Scenario A first
