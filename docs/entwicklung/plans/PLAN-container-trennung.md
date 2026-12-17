@@ -1,11 +1,11 @@
 # PLAN Container-Trennung – API und Verwaltungsoberfläche in getrennten Containern
 
 **Status:** Entwurf (Stand 2026-12-15), nichts umgesetzt, für ein späteres Release zurückgestellt.
-Vorstufe ist der API-Port aus 3.3.0 ([Zwei Ports](../../betreiber/betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche)).
+Vorstufe ist der API-Port aus 3.2.4 ([Zwei Ports](../../betreiber/betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche)).
 
 ## Ausgangslage
 
-Seit 3.3.0 bedient der Backend-Container zwei Ports: Port 80 (Verwaltungsoberfläche und API) und Port 8080 (nur API).
+Seit 3.2.4 bedient der Backend-Container zwei Ports: Port 80 (Verwaltungsoberfläche und API) und Port 8080 (nur API).
 Apache lässt auf 8080 nur die Skripte aus `App\Utils\ApiListener::SCRIPTS` durch, `bootstrap.php` prüft noch einmal.
 Damit erreicht ein Frontend-Server, der nur Port 8080 freigeschaltet bekommt, die Oberfläche nicht.
 

@@ -1,6 +1,6 @@
 # Datenbank-Migrationen
 
-Schemaänderungen ab 3.3 sind versionierte SQL-Dateien in [`backend/migrations/`](../../backend/migrations/README.md). `backend/migrate.php` wendet die
+Schemaänderungen ab 3.2.4 sind versionierte SQL-Dateien in [`backend/migrations/`](../../backend/migrations/README.md). `backend/migrate.php` wendet die
 ausstehenden beim Start des Backend-Containers an (`docker/entrypoint.sh`) und trägt jede in die Tabelle `schema_migrations` ein. Ohne Docker ruft der
 Betreiber `php migrate.php` nach jedem Update selbst auf ([betrieb.md](../betreiber/betrieb.md#datenbank-migrationen)).
 
@@ -15,7 +15,7 @@ Umgesetzt in `App\Database\MigrationRunner` (Datenbankzugriff: `MysqliMigrationD
      `schema_migrations` mit der Baseline und allen Migrationen, es steht also nichts mehr aus. Im Docker-Stack spielt MySQL die Datei schon beim Anlegen
      des Volumes ein (`docker-entrypoint-initdb.d`); dieser Zweig greift deshalb nur ohne Docker oder bei einer extern angelegten, leeren Datenbank.
      Im Produktions-Container liegt `database/` nicht vor: Dort bricht der Lauf mit der Anleitung ab, die Datei von Hand einzuspielen.
-   - **Bestehende Installation** von vor 3.3: `LegacySchemaUpgrade` führt die früheren Schritte von `migrate.php` aus (idempotent, von 2.x an).
+   - **Bestehende Installation** bis 3.2.3: `LegacySchemaUpgrade` führt die früheren Schritte von `migrate.php` aus (idempotent, von 2.x an).
      Danach prüft der Runner, ob alle Tabellen und Spalten der Baseline da sind (`MigrationRunner::BASELINE_TABLES`, `BASELINE_COLUMNS`).
      Fehlt etwas, bricht er ab, ohne etwas einzutragen, und nennt die fehlenden Teile. Sonst trägt er die Baseline `000` ein.
 3. **Ausstehende Dateien** in Reihenfolge der Version, jede gefolgt von ihrer Zeile in `schema_migrations`. Die erste fehlerhafte Datei beendet den Lauf;
@@ -26,7 +26,7 @@ ersetzen, alte Uploads nach `uploads/tenant-1/` verschieben, abgelaufene Untersc
 
 ## Baseline
 
-Version `000` (`baseline 3.3`) steht für das Schema von 3.2.0 bis 3.3: das, was `database/schema.sql` und die bisherigen Schritte von `migrate.php` ergeben.
+Version `000` (`baseline 3.2.3`) steht für das Schema von 3.2.0 bis 3.2.3, den Stand vor den versionierten Migrationen (eingeführt mit 3.2.4): das, was `database/schema.sql` und die bisherigen Schritte von `migrate.php` ergeben.
 Geprüft am 2026-12-17 gegen MySQL 8.0: eine 3.2-Installation (altes `schema.sql` plus altes `migrate.php`), eine neue Datenbank aus `schema.sql` und die
 Entwicklungsdatenbank haben dasselbe Schema (`mysqldump --no-data`, bis auf die Spaltenreihenfolge).
 

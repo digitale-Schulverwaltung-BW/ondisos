@@ -99,7 +99,7 @@ Das Backend liegt unter `backend/public`. Beispiel Apache:
 </VirtualHost>
 ```
 
-**Eigener Port für die API (empfohlen, ab 3.3.0):** Ein zweiter VirtualHost liefert nur die Pfade, die die Frontends brauchen; geben Sie den Frontend-Servern nur diesen Port frei
+**Eigener Port für die API (empfohlen, ab 3.2.4):** Ein zweiter VirtualHost liefert nur die Pfade, die die Frontends brauchen; geben Sie den Frontend-Servern nur diesen Port frei
 ([Zwei Ports](betriebsmodell.md#zwei-ports-api-und-verwaltungsoberfläche)). `SetEnv ONDISOS_LISTENER api` lässt die Anwendung zusätzlich alles andere mit `404` abweisen:
 
 ```apache

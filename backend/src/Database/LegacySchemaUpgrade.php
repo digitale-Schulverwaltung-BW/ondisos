@@ -7,7 +7,7 @@ use Closure;
 use mysqli;
 
 /**
- * Brings a database from before versioned migrations (2.x up to 3.3) to the baseline: the former steps of
+ * Brings a database from before versioned migrations (2.x up to 3.2.3) to the baseline: the former steps of
  * migrate.php, unchanged and idempotent. MigrationRunner calls it once, when an existing database has no
  * schema_migrations yet; schema changes after the baseline go into backend/migrations/ instead.
  *

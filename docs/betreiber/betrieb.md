@@ -23,7 +23,7 @@ Ab 3.2.0a installiert der Container deshalb beim Start die Pakete neu, sobald si
 Dafür braucht er beim ersten Start nach einem solchen Update Zugang zum Internet (Packagist, GitHub). Ohne Internet steht im Log `⚠️ composer install FAILED`, und das Backend läuft mit den alten Paketen weiter:
 Funktionen mit neuen Paketen scheitern dann mit `Class "…" not found` (siehe [Weitere Fehlerbilder](#weitere-fehlerbilder)). Vor 3.2.0a wurden neue Pakete nach einem `git pull` gar nicht installiert.
 
-Das Backend zuerst, danach die Frontends ([Betriebsmodell](betriebsmodell.md#betrieb-im-alltag)). Hinweise zu einzelnen Versionen: [MIGRATION-3.3.md](MIGRATION-3.3.md), [MIGRATION-3.2.md](MIGRATION-3.2.md), [MIGRATION-3.1.md](MIGRATION-3.1.md), [Upgrade auf 3.1.2](../entwicklung/releases/RELEASE-NOTES-3.1.2.md#upgrade-von-311).
+Das Backend zuerst, danach die Frontends ([Betriebsmodell](betriebsmodell.md#betrieb-im-alltag)). Hinweise zu einzelnen Versionen: [MIGRATION-3.2.4.md](MIGRATION-3.2.4.md), [MIGRATION-3.2.md](MIGRATION-3.2.md), [MIGRATION-3.1.md](MIGRATION-3.1.md), [Upgrade auf 3.1.2](../entwicklung/releases/RELEASE-NOTES-3.1.2.md#upgrade-von-311).
 Ändert sich das Compose-File, genügt `docker compose up -d` (nicht `restart`).
 
 **PHP-Sicherheitsupdates:** Das Image baut auf `php:8.2-apache` auf. Ohne `--pull` verwendet `docker compose up -d --build` die lokal zwischengespeicherte Fassung dieses Images weiter,
@@ -50,13 +50,13 @@ Frontend (Standalone): `git pull`, sonst nichts. Das WordPress-Plugin aktualisie
 
 ### Datenbank-Migrationen
 
-Ab 3.3 bringt das Backend das Datenbankschema beim Start selbst auf den Stand des Codes. Neue Versionen liefern Schemaänderungen als nummerierte Dateien
+Ab 3.2.4 bringt das Backend das Datenbankschema beim Start selbst auf den Stand des Codes. Neue Versionen liefern Schemaänderungen als nummerierte Dateien
 in `backend/migrations/` mit; angewendete stehen in der Tabelle `schema_migrations`. Beim Containerstart führt `migrate.php` die noch fehlenden aus,
 eine nach der anderen. Im Log steht je Datei `Applying migration 001_….sql`, zum Schluss `Migration complete`; ist nichts zu tun, `Schema is up to date`.
 
-**Erster Start nach dem Update auf 3.3:** Die Datenbank hat noch keine `schema_migrations`. Das Backend bringt sie mit den bisherigen Schritten auf den Stand
-von 3.3 (`Existing database without schema_migrations: upgrading to the baseline`), prüft, ob alle Tabellen und Spalten da sind, und trägt diesen Stand
-als `000 baseline 3.3` ein. Das gilt auch für ältere Installationen ab 2.x; die übrigen Schritte eines solchen Updates (Einstellungen, Frontends)
+**Erster Start nach dem Update auf 3.2.4:** Die Datenbank hat noch keine `schema_migrations`. Das Backend bringt sie mit den bisherigen Schritten auf den Stand
+von 3.2.3 (`Existing database without schema_migrations: upgrading to the baseline`), prüft, ob alle Tabellen und Spalten da sind, und trägt diesen Stand
+als `000 baseline 3.2.3` ein. Das gilt auch für ältere Installationen ab 2.x; die übrigen Schritte eines solchen Updates (Einstellungen, Frontends)
 stehen in den MIGRATION-Dokumenten der übersprungenen Versionen.
 
 **Fehlgeschlagene Migration:** Der Container startet nicht und startet immer wieder neu (`restart: unless-stopped`). `docker compose logs backend` zeigt

@@ -77,7 +77,7 @@ final class FakeMigrationDatabase implements MigrationDatabase
         $this->recorded[] = [$version, $filename];
     }
 
-    /** A database at the baseline, as a 3.2/3.3 installation has it. */
+    /** A database at the baseline, as an installation up to 3.2.3 has it. */
     public function withBaselineSchema(): self
     {
         foreach (\App\Database\MigrationRunner::BASELINE_TABLES as $table) {

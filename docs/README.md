@@ -57,7 +57,7 @@ Das Backend installieren, Schulen einrichten, sichern und aktualisieren.
 | [zwei-faktor.md](betreiber/zwei-faktor.md) | Zwei-Faktor-Anmeldung (Authenticator-App): wer, Einführung mit Schonfrist, Einrichten, Wiederherstellung |
 | [notfall.md](betreiber/notfall.md) | Notfall-Handbuch: Ausfall, Datenbank, Datenverlust, Sicherheitsvorfall, Speicher, Update-Rückfall |
 | [MULTI-TENANT.md](betreiber/MULTI-TENANT.md) | Mehrere Schulen betreiben, neuen Tenant einrichten |
-| [MIGRATION-3.3.md](betreiber/MIGRATION-3.3.md) | Upgrade 3.2 → 3.3: eigener API-Port, Umstellung der Frontends, Verwaltungs-DMZ |
+| [MIGRATION-3.2.4.md](betreiber/MIGRATION-3.2.4.md) | Update 3.2.x → 3.2.4: eigener API-Port, Umstellung der Frontends, Verwaltungs-DMZ, Datenbank-Migrationen mit Versionsstand |
 | [MIGRATION-3.2.md](betreiber/MIGRATION-3.2.md) | Upgrade 3.1 → 3.2: grafischer Editor, Unterschrift per Smartphone, Theme-Editor, SurveyJS 3, Signaturmodus `strict` |
 | [MIGRATION-3.1.md](betreiber/MIGRATION-3.1.md) | Upgrade 3.0 → 3.1: Formular-Editor, Cache, CLI |
 | [MIGRATION-3.0.md](betreiber/MIGRATION-3.0.md) | Upgrade 2.x → 3.0: Mehrmandantenfähigkeit |
@@ -80,7 +80,7 @@ Architektur, Tests, Pipeline, Planung.
 | [messages.md](entwicklung/messages.md) | Zentrale Message-Verwaltung (UI-Texte) |
 | [changelog.md](entwicklung/changelog.md) | Änderungshistorie |
 | [MULTI-TENANT-DESIGN.md](entwicklung/MULTI-TENANT-DESIGN.md) | Architekturentscheidungen zur Mandantenfähigkeit (englisch) |
-| [migrationen.md](entwicklung/migrationen.md) | Datenbank-Migrationen: Ablauf beim Start, Baseline 3.3, Konvention für neue Dateien (idempotent, MySQL 8) |
+| [migrationen.md](entwicklung/migrationen.md) | Datenbank-Migrationen: Ablauf beim Start, Baseline 3.2.3, Konvention für neue Dateien (idempotent, MySQL 8) |
 | [docker-entwicklung.md](entwicklung/docker-entwicklung.md) | Docker-Entwicklungsstack: Start, Code ändern, Tests, Fehlersuche |
 | [../backend/UNITTESTS.md](../backend/UNITTESTS.md) | Tests ausführen und schreiben |
 | [../backend/src/UPLOADS.md](../backend/src/UPLOADS.md) | Upload-Verarbeitung im Code |
@@ -93,8 +93,9 @@ Architektur, Tests, Pipeline, Planung.
 | [plans/PLAN-3.2.0.md](entwicklung/plans/PLAN-3.2.0.md) | Grafischer Survey-Editor im Backend (Entwurf): Umfang, Architektur, Arbeitspakete, Risiken |
 | [plans/PLAN-3.2.0a.md](entwicklung/plans/PLAN-3.2.0a.md) | Unterschrift per Smartphone über QR-Code: Entscheidungen, Ablauf, Absicherung, Arbeitspakete |
 | [plans/PLAN-3.2.0b.md](entwicklung/plans/PLAN-3.2.0b.md) | Theme-Editor im Backend (umgesetzt): Farben und Schrift ohne Kommandozeile ändern, Entscheidungen, Arbeitspakete, Ergebnisse |
-| [plans/PLAN-container-trennung.md](entwicklung/plans/PLAN-container-trennung.md) | Entwurf: API und Verwaltungsoberfläche in getrennten Containern mit eingeschränktem Datenbank-Benutzer (nach dem API-Port aus 3.3.0) |
+| [plans/PLAN-container-trennung.md](entwicklung/plans/PLAN-container-trennung.md) | Entwurf: API und Verwaltungsoberfläche in getrennten Containern mit eingeschränktem Datenbank-Benutzer (nach dem API-Port aus 3.2.4) |
 | [plans/PLAN-appliance.md](entwicklung/plans/PLAN-appliance.md) | Idee: Backend als Raspberry-Pi-Appliance ohne Shell; Einschätzung, Alternative ohne eingehende Verbindungen, Fragen für die Schulleiter-Tagung |
+| [releases/RELEASE-NOTES-3.2.4.md](entwicklung/releases/RELEASE-NOTES-3.2.4.md) | Was 3.2.4 bringt (eigener API-Port, Datenbank-Migrationen mit Versionsstand, Datenschutz-Korrekturen), Update von 3.2.3 |
 | [releases/RELEASE-NOTES-3.2.2.md](entwicklung/releases/RELEASE-NOTES-3.2.2.md) | Was 3.2.2 bringt (Vorschau im Survey-Editor, Sicherheitskorrektur im WordPress-Plugin, Abkündigung des Datei-Fallbacks), Upgrade von 3.2.1 |
 | [releases/RELEASE-NOTES-3.2.0.md](entwicklung/releases/RELEASE-NOTES-3.2.0.md) | Was 3.2.0 bringt (grafischer Editor, Unterschrift per Smartphone, Design), Upgrade von 3.1.2 |
 | [releases/RELEASE-NOTES-3.1.2.md](entwicklung/releases/RELEASE-NOTES-3.1.2.md) | Was 3.1.2 bringt, Upgrade von 3.1.1 |

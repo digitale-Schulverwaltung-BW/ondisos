@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS anmeldungen (
     INDEX idx_tenant_status     (tenant_id, status),
     -- No cascade: a tenant with registrations (including those in the trash) cannot be deleted. TenantRepository::delete()
     -- refuses it as well (TenantDeletionPolicy); a cascade would leave the uploaded files of the registrations orphaned
-    -- on disk. Until 3.3 there were two keys here (migration 001 removes the CASCADE one).
+    -- on disk. Up to 3.2.3 there were two keys here (migration 001 removes the CASCADE one).
     CONSTRAINT fk_anmeldung_tenant FOREIGN KEY (tenant_id)
         REFERENCES tenants(id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -174,7 +174,7 @@ CREATE TABLE IF NOT EXISTS signature_handoffs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Applied migrations (backend/migrations/, run by backend/migrate.php). A database created from this file is at
--- the state of every version listed here: 000 is the baseline (schema of 3.3), new migrations add their row.
+-- the state of every version listed here: 000 is the baseline (schema of 3.2.3), new migrations add their row.
 CREATE TABLE IF NOT EXISTS schema_migrations (
     version    VARCHAR(20)  NOT NULL PRIMARY KEY,
     filename   VARCHAR(255) NOT NULL,
@@ -182,5 +182,5 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO schema_migrations (version, filename) VALUES
-    ('000', 'baseline 3.3'),
+    ('000', 'baseline 3.2.3'),
     ('001', '001_anmeldungen_single_tenant_fk.sql');

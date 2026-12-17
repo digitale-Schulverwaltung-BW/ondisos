@@ -4,7 +4,7 @@ Tags: forms, survey, surveyjs, registration, anmeldung, Schule
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 3.2.3
+Stable tag: 3.2.4
 License: MIT
 License URI: https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/blob/main/LICENSE
 
@@ -97,6 +97,10 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 
 == Changelog ==
 
+= 3.2.4 =
+* Datenschutz: Das Plugin schickt IP-Adresse und User-Agent der Besucher nicht mehr mit der Anmeldung ans Backend (das Backend hat beides nie gespeichert)
+* Anleitung: Das Backend hat ab 3.2.4 einen eigenen Port nur für die API (Standard 9081). Die Beispiele für die Backend API URL in INSTALL.md nennen ihn; Port 9080 funktioniert weiter
+
 = 3.2.3 =
 * Weist eine Firewall oder Sicherheits-Erweiterung (z. B. Wordfence) die Anmeldung ab oder ist der Server nicht erreichbar, sehen Besucher statt „Server-Fehler (HTTP 403)“ einen Hinweis: die Angaben sind noch nicht angekommen, was zu tun ist, Kontakt (contact.support_text) und Zeitpunkt mit HTTP-Status für die Suche im Log. „Erneut senden“ schickt dieselben Daten noch einmal, „Angaben ändern“ führt mit allen Antworten zurück ins Formular. Texte unter submit.* in messages.php, anpassbar in messages.local.php
 * Anleitung: Abschnitt „Firewalls und Sicherheits-Erweiterungen“ in INSTALL.md, mit den Wordfence-Ausnahmen für bekannte Fehlalarme
@@ -145,6 +149,9 @@ Zusätzlich lässt sich jedes Feld per einfachem URL-Parameter vorbelegen, z. B.
 * Prefill über einfache URL-Parameter, dynamische Platzhalter (`placeholderExpression`)
 
 == Upgrade Notice ==
+
+= 3.2.4 =
+Keine Konfigurationsänderung nötig; Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden. Wer die Backend API URL auf den neuen API-Port 9081 umstellt, aktualisiert zuerst das Backend auf 3.2.4 (siehe docs/betreiber/MIGRATION-3.2.4.md im Ondisos-Repository).
 
 = 3.2.3 =
 Verständlicher Hinweis mit „Erneut senden“, wenn eine Firewall die Anmeldung abweist; die Angaben gehen dabei nicht mehr verloren. Keine Konfigurationsänderung nötig; Backend und Plugin können in beliebiger Reihenfolge aktualisiert werden.

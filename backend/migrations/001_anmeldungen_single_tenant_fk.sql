@@ -1,6 +1,6 @@
 -- Exactly one foreign key anmeldungen(tenant_id) -> tenants(id): fk_anmeldung_tenant, ON DELETE RESTRICT ON UPDATE RESTRICT.
 --
--- Until 3.3 most databases had two: anmeldungen_ibfk_1 with ON DELETE CASCADE (from schema.sql, whose
+-- Up to 3.2.3 most databases had two: anmeldungen_ibfk_1 with ON DELETE CASCADE (from schema.sql, whose
 -- "FOREIGN KEY fk_anmeldung_tenant (...)" only named the index) and fk_anmeldung_tenant without a rule (NO ACTION, added by
 -- migrate.php). Databases upgraded from 2.x had only the second. A tenant with registrations must not be deletable:
 -- TenantRepository::delete() refuses it (TenantDeletionPolicy), and a cascade would leave its uploaded files orphaned on disk.

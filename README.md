@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://php.net"><img alt="PHP 8.2+" src="https://img.shields.io/badge/PHP-8.2%2B-777bb4"></a>
   <a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-green"></a>
-  <img alt="Version 3.2.3" src="https://img.shields.io/badge/Version-3.2.3-blue">
+  <img alt="Version 3.2.4" src="https://img.shields.io/badge/Version-3.2.4-blue">
   <a href="https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/commits/main"><img alt="Pipeline" src="https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/badges/main/pipeline.svg"></a>
   <a href="https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/-/commits/main"><img alt="Coverage" src="https://gitlab.hhs.karlsruhe.de/digitale-schulverwaltung/ondisos/badges/main/coverage.svg"></a>
 </p>
@@ -82,7 +82,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 
 Danach fehlen noch der **Admin-Zugang** (Passwort-Hash in der `.env`), das erste **Formular** (im Backend, aus einer Vorlage) und das **Frontend** mit `API_SECRET_KEY` als `TENANT_API_SECRET`.
 Diese Schritte, Prüfungen und Stolperfallen (Hash in einfachen Anführungszeichen!) stehen vollständig in der
-**[Installationsanleitung](docs/betreiber/installation.md)**. Ein Upgrade von 2.x, 3.0 oder 3.1 beschreiben [MIGRATION-3.0](docs/betreiber/MIGRATION-3.0.md), [MIGRATION-3.1](docs/betreiber/MIGRATION-3.1.md) und [MIGRATION-3.2](docs/betreiber/MIGRATION-3.2.md).
+**[Installationsanleitung](docs/betreiber/installation.md)**. Ein Upgrade von 2.x, 3.0 oder 3.1 beschreiben [MIGRATION-3.0](docs/betreiber/MIGRATION-3.0.md), [MIGRATION-3.1](docs/betreiber/MIGRATION-3.1.md) und [MIGRATION-3.2](docs/betreiber/MIGRATION-3.2.md), das Update von 3.2.x auf 3.2.4 [MIGRATION-3.2.4](docs/betreiber/MIGRATION-3.2.4.md).
 
 **Voraussetzungen im Überblick:** Backend: Docker – oder PHP 8.2+, MySQL 8.0+/MariaDB 10.5+, Composer, Erweiterungen `pdo_mysql`, `mbstring`, `gd`.
 Frontend: PHP 8.0+ und Apache/Nginx – oder ein WordPress.
@@ -115,6 +115,8 @@ Einstellungen für den Produktivbetrieb (HTTPS, Secrets, Firewall) und bekannte 
 
 **Version 3.2.0** – produktiv einsetzbar. Neu: grafischer Survey-Editor mit Vorlagen und Live-Vorschau, Unterschrift per Smartphone, Design der Formulare im Backend
 ([Release Notes](docs/entwicklung/releases/RELEASE-NOTES-3.2.0.md), Upgrade: [MIGRATION-3.2](docs/betreiber/MIGRATION-3.2.md)).
+Aktuell ist **3.2.4**: eigener Port nur für die API, Datenbank-Migrationen mit Versionsstand
+([Release Notes](docs/entwicklung/releases/RELEASE-NOTES-3.2.4.md), Update: [MIGRATION-3.2.4](docs/betreiber/MIGRATION-3.2.4.md)).
 
 Als Nächstes: Passkeys als zweiter Faktor, WordPress-Plugin ohne Shell (Verbindungscode, Update-Prüfung – [Entwurf](docs/entwicklung/plans/PLAN-3.1.1.md)), SMTP-Versand statt PHP `mail()`, Abschaffung des Datei-Fallbacks für Surveys.
 Weitere Ideen: Freigabe-Workflow, Import aus Schulverwaltungssoftware, REST-API.

@@ -71,7 +71,7 @@ Achtung beim Namen: `/api/forms.php` (öffentlich, signiert) ist nicht `/forms.p
 
 ### Zwei Ports: API und Verwaltungsoberfläche
 
-Ab 3.3.0 bedient der Backend-Container die Pfade aus der Tabelle zusätzlich auf einem **eigenen Port**, auf dem es nichts anderes gibt:
+Ab 3.2.4 bedient der Backend-Container die Pfade aus der Tabelle zusätzlich auf einem **eigenen Port**, auf dem es nichts anderes gibt:
 
 | Port (Host) | im Container | liefert | freigeben für | Einstellung in der Root-`.env` |
 |---|---|---|---|---|

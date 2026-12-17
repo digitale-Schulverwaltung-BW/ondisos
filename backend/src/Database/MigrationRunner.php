@@ -27,9 +27,9 @@ use Throwable;
  */
 final class MigrationRunner
 {
-    /** Version recorded for the schema of 3.3 (the state before versioned migrations). Files start at 001. */
+    /** Version recorded for the schema of 3.2.3 (the state before versioned migrations, introduced with 3.2.4). Files start at 001. */
     public const BASELINE_VERSION = '000';
-    public const BASELINE_LABEL = 'baseline 3.3';
+    public const BASELINE_LABEL = 'baseline 3.2.3';
 
     /** File names: three-digit version, underscore, description. */
     public const FILE_PATTERN = '/^(\d{3})_[a-z0-9][a-z0-9_-]*\.sql$/';

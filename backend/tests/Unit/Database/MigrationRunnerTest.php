@@ -23,7 +23,7 @@ class MigrationRunnerTest extends TestCase
             $this->schemaFile,
             "CREATE TABLE IF NOT EXISTS tenants (id INT);\n"
             . "CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(20));\n"
-            . "INSERT IGNORE INTO schema_migrations (version, filename) VALUES ('000', 'baseline 3.3');\n"
+            . "INSERT IGNORE INTO schema_migrations (version, filename) VALUES ('000', 'baseline 3.2.3');\n"
         );
         $this->db = new FakeMigrationDatabase();
         $this->legacyCalls = 0;
@@ -60,7 +60,7 @@ class MigrationRunnerTest extends TestCase
     private function migratedDatabase(): void
     {
         $this->db->withBaselineSchema()->createMigrationsTable();
-        $this->db->record('000', 'baseline 3.3');
+        $this->db->record('000', 'baseline 3.2.3');
     }
 
     public function testVersionOfReadsTheThreeDigitPrefix(): void
@@ -125,7 +125,7 @@ class MigrationRunnerTest extends TestCase
         $this->runner()->run();
 
         $this->assertSame([(string)file_get_contents($this->schemaFile)], $this->db->scripts);
-        $this->assertSame([['000', 'baseline 3.3']], $this->db->recorded);
+        $this->assertSame([['000', 'baseline 3.2.3']], $this->db->recorded);
     }
 
     public function testEmptyDatabaseDoesNotRunTheLegacyUpgrade(): void
@@ -140,7 +140,7 @@ class MigrationRunnerTest extends TestCase
         file_put_contents(
             $this->schemaFile,
             "CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(20));\n"
-            . "INSERT IGNORE INTO schema_migrations (version, filename) VALUES ('000', 'baseline 3.3'), ('001', '001_a.sql');\n"
+            . "INSERT IGNORE INTO schema_migrations (version, filename) VALUES ('000', 'baseline 3.2.3'), ('001', '001_a.sql');\n"
         );
         $this->migration('001_a.sql', 'ALTER 1;');
 
@@ -172,7 +172,7 @@ class MigrationRunnerTest extends TestCase
         $this->runner()->run();
 
         $this->assertSame(1, $this->legacyCalls);
-        $this->assertSame([['000', 'baseline 3.3']], $this->db->recorded);
+        $this->assertSame([['000', 'baseline 3.2.3']], $this->db->recorded);
     }
 
     public function testExistingDatabaseDoesNotImportTheSchemaFile(): void
@@ -195,7 +195,7 @@ class MigrationRunnerTest extends TestCase
         $this->runner(null, $legacy)->run();
 
         $this->assertSame(1, $this->legacyCalls);
-        $this->assertSame([['000', 'baseline 3.3']], $this->db->recorded);
+        $this->assertSame([['000', 'baseline 3.2.3']], $this->db->recorded);
     }
 
     public function testExistingDatabaseBelowTheBaselineIsRejectedWithoutRecording(): void
@@ -249,7 +249,7 @@ class MigrationRunnerTest extends TestCase
 
         $this->assertSame(['001_a.sql', '002_b.sql'], $applied);
         $this->assertSame(['A;', 'B;'], $this->db->scripts);
-        $this->assertSame([['000', 'baseline 3.3'], ['001', '001_a.sql'], ['002', '002_b.sql']], $this->db->recorded);
+        $this->assertSame([['000', 'baseline 3.2.3'], ['001', '001_a.sql'], ['002', '002_b.sql']], $this->db->recorded);
     }
 
     public function testAppliedMigrationsAreSkipped(): void
@@ -297,7 +297,7 @@ class MigrationRunnerTest extends TestCase
         } catch (MigrationException $e) {
             $this->assertStringContainsString('Migration 002_broken.sql failed: syntax error near FAIL', $e->getMessage());
         }
-        $this->assertSame([['000', 'baseline 3.3'], ['001', '001_a.sql']], $this->db->recorded);
+        $this->assertSame([['000', 'baseline 3.2.3'], ['001', '001_a.sql']], $this->db->recorded);
         $this->assertSame(['A;'], $this->db->scripts);
     }
 

@@ -54,7 +54,7 @@ projekt/
 │
 └── backend/                       # Intranet-Admin
     ├── migrate.php               # ausstehende Migrationen anwenden, Tenant 1 pflegen (Docker: bei jedem Start; migrationen.md)
-    ├── migrations/               # versionierte Schema-Migrationen NNN_beschreibung.sql (ab 3.3; Stand davor: Baseline 000)
+    ├── migrations/               # versionierte Schema-Migrationen NNN_beschreibung.sql (ab 3.2.4; Stand davor: Baseline 000)
     ├── seed-forms.php            # forms-config.php → Tabelle form_configs; `[--tenant=<slug>] [<datei>|-]` (Pfad bzw. STDIN), validiert jeden Eintrag
     ├── copy-forms.php            # Formulare von Tenant zu Tenant kopieren (3.1): `--from --to [--forms] [--overwrite] [--dry-run]`
     ├── import-surveys.php        # Survey-/Theme-Dateien → Datenbank (3.1): `[--tenant=<slug>] [--overwrite] [--dry-run] <verzeichnis>`

@@ -1,6 +1,6 @@
 # Datenbank-Migrationen
 
-Versionierte Schemaänderungen nach dem Stand 3.3 (Baseline `000`). `migrate.php` wendet ausstehende Dateien beim Start des Backends an
+Versionierte Schemaänderungen ab 3.2.4; der Stand davor (3.2.3) ist die Baseline `000`. `migrate.php` wendet ausstehende Dateien beim Start des Backends an
 und trägt sie in `schema_migrations` ein.
 
 - Name: `NNN_beschreibung.sql`, dreistellig fortlaufend ab `001` (z. B. `001_add_tenants_logo.sql`).

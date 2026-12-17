@@ -1,10 +1,11 @@
-# Migration 3.2 → 3.3
+# Update 3.2.x → 3.2.4
 
-> **Stand: 3.3.0 in Arbeit.** Dieses Dokument wächst mit dem Release; alle Änderungen im Einzelnen stehen im [Changelog](../entwicklung/changelog.md#330-in-arbeit).
+> Kurzfassung für Admins: [Release Notes 3.2.4](../entwicklung/releases/RELEASE-NOTES-3.2.4.md); alle Änderungen im Einzelnen stehen im [Changelog](../entwicklung/changelog.md#324).
 
-3.3.0 bringt einen **eigenen Port nur für die API** (Standard 9081). Auf ihm liefert das Backend ausschließlich die Pfade, die Frontends und WordPress-Plugin brauchen;
+3.2.4 bringt einen **eigenen Port nur für die API** (Standard 9081). Auf ihm liefert das Backend ausschließlich die Pfade, die Frontends und WordPress-Plugin brauchen;
 Verwaltungsoberfläche, Login und `assets/` antworten dort mit `403`. Das Betriebsmodell empfiehlt dazu eine **Verwaltungs-DMZ**: Das Backend steht in einem eigenen Segment,
 Sekretariat und Schulleitung erreichen die Oberfläche (Port 9080), der Frontend-Server nur den API-Port ([Betriebsmodell](betriebsmodell.md#die-verwaltungs-dmz)).
+Außerdem migriert das Backend die Datenbank ab jetzt mit Versionsstand ([unten](#datenbank-migrationen-mit-versionsstand)).
 
 **Bestehende Installationen laufen nach dem Update unverändert weiter.** Port 9080 liefert die API wie bisher, Frontends und Plugin-Einstellungen müssen Sie nicht anfassen.
 Den Sicherheitsgewinn haben Sie erst, wenn Sie die Frontends auf den API-Port umstellen ([unten](#frontends-auf-den-api-port-umstellen)). Die Reihenfolge bleibt: **Backend zuerst**.
@@ -13,7 +14,7 @@ Den Sicherheitsgewinn haben Sie erst, wenn Sie die Frontends auf den API-Port um
 
 1. **Sichern**, vor allem die Datenbank ([betrieb.md](betrieb.md#sicherung-und-wiederherstellung)).
 
-2. **Docker: Ist Port 9081 auf dem Server frei?** `docker-compose.prod.yml` veröffentlicht ab 3.3.0 zusätzlich den API-Port, wie Port 9080 standardmäßig nur auf `127.0.0.1`.
+2. **Docker: Ist Port 9081 auf dem Server frei?** `docker-compose.prod.yml` veröffentlicht ab 3.2.4 zusätzlich den API-Port, wie Port 9080 standardmäßig nur auf `127.0.0.1`.
    Belegt bereits ein anderer Dienst den Port, bricht `docker compose up` ab mit `Bind for 127.0.0.1:9081 failed: port is already allocated`. Prüfen:
 
    ```bash
@@ -46,11 +47,11 @@ Antwortet Port 9081 mit `curl: (52) Empty reply from server`, ist der Port verö
 
 ### Datenbank: Migrationen mit Versionsstand
 
-Ab 3.3 merkt sich das Backend in der Tabelle `schema_migrations`, welche Schemaänderungen angewendet sind, und wendet beim Start nur noch fehlende an
+Ab 3.2.4 merkt sich das Backend in der Tabelle `schema_migrations`, welche Schemaänderungen angewendet sind, und wendet beim Start nur noch fehlende an
 ([Datenbank-Migrationen](betrieb.md#datenbank-migrationen)). Beim ersten Start nach dem Update erscheint im Log einmalig:
 
 ```text
-Existing database without schema_migrations: upgrading to the baseline (baseline 3.3)
+Existing database without schema_migrations: upgrading to the baseline (baseline 3.2.3)
 …
 Recorded baseline 000
 Applying migration 001_anmeldungen_single_tenant_fk.sql
@@ -59,7 +60,7 @@ Applied 1 migration(s): 001_anmeldungen_single_tenant_fk.sql
 Migration complete.
 ```
 
-Danach steht in `schema_migrations` die Zeile `000 baseline 3.3`. Endet der Start stattdessen mit `Migration failed: Existing database is not at the baseline`,
+Danach steht in `schema_migrations` die Zeile `000 baseline 3.2.3`. Endet der Start stattdessen mit `Migration failed: Existing database is not at the baseline`,
 fehlen der Datenbank die genannten Tabellen oder Spalten; Abhilfe unter [Datenbank-Migrationen](betrieb.md#datenbank-migrationen).
 Migration `001` räumt die Fremdschlüssel von `anmeldungen` auf: Übrig bleibt einer ohne Kaskade. Ein Tenant mit Anmeldungen ließ sich schon bisher weder
 in der Oberfläche noch in der Datenbank löschen; das bleibt so, jetzt mit einer einzigen, eindeutig benannten Regel. Bei vielen Anmeldungen dauert der
@@ -123,7 +124,7 @@ Die [Installationsanleitung](installation.md) richtet beide Ports ein; das [Betr
 
 ## Zurückrollen
 
-3.3.0 fügt die Tabelle `schema_migrations` hinzu, die 3.2 nicht beachtet, und ersetzt die Fremdschlüssel von `anmeldungen` durch einen ohne Kaskade
-(Migration `001`); 3.2 findet ihn unter seinem Namen vor und ändert nichts, Löschen bleibt wie bisher gesperrt. Zurück auf 3.2.x: `git checkout <vorherige-version>`
-und `docker compose up -d --build backend` ([betrieb.md](betrieb.md#docker)). Beim erneuten Update auf 3.3 findet das Backend die Tabelle vor und überspringt den Schritt zur Baseline.
-Haben Sie Frontends bereits auf Port 9081 umgestellt, setzen Sie vorher `BACKEND_API_URL` und die Firewall-Regeln wieder auf Port 9080; 3.2 kennt den API-Port nicht.
+3.2.4 fügt die Tabelle `schema_migrations` hinzu, die ältere Versionen nicht beachten, und ersetzt die Fremdschlüssel von `anmeldungen` durch einen ohne Kaskade
+(Migration `001`); ältere Versionen finden ihn unter seinem Namen vor und ändert nichts, Löschen bleibt wie bisher gesperrt. Zurück auf 3.2.3: `git checkout v3.2.3`
+und `docker compose up -d --build backend` ([betrieb.md](betrieb.md#docker)). Beim erneuten Update auf 3.2.4 findet das Backend die Tabelle vor und überspringt den Schritt zur Baseline.
+Haben Sie Frontends bereits auf Port 9081 umgestellt, setzen Sie vorher `BACKEND_API_URL` und die Firewall-Regeln wieder auf Port 9080; 3.2.3 kennt den API-Port nicht.
