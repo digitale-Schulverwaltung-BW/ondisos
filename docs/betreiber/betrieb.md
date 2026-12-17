@@ -13,7 +13,7 @@ Dieses Dokument gilt für ein laufendes Backend. Die Befehle gehen vom Docker-St
 git pull origin main                       # oder: git fetch --tags && git checkout <version>
 docker compose build --pull backend
 docker compose up -d backend
-# 3. Prüfen: die Migration läuft beim Start mit
+# 3. Prüfen: die Migration läuft beim Start mit (siehe Datenbank-Migrationen)
 docker compose logs backend | grep "Migration complete"
 curl http://localhost:9080/api/health.php
 ```
@@ -31,14 +31,15 @@ also auch eine verwundbare PHP-Version. Bei einer Sicherheitswarnung zu PHP gen�
 `docker compose build --pull backend` und `docker compose up -d backend`. Danach zeigt `docker compose exec -T backend php -v` die Version, die im Container läuft.
 
 **Zurückrollen:** `git checkout <vorherige-version>` und `docker compose up -d --build backend`. Die Migrationen sind **nur vorwärts**: Hat die neue Version das Schema verändert,
-muss zum alten Code auch der Datenbank-Stand von vor dem Update zurückgespielt werden. Deshalb: vor jedem Update sichern.
+muss zum alten Code auch der Datenbank-Stand von vor dem Update zurückgespielt werden. Deshalb: vor jedem Update sichern. Welche Migrationen angewendet sind,
+zeigt die Tabelle `schema_migrations` ([Datenbank-Migrationen](#datenbank-migrationen)).
 
 ### Ohne Docker
 
 ```bash
 cd /var/www/ondisos && git pull origin main
 cd backend && composer install --no-dev --optimize-autoloader
-php migrate.php                     # idempotent
+php migrate.php                     # wendet ausstehende Migrationen an
 sudo systemctl reload apache2       # bzw. php8.2-fpm: leert OPcache
 ```
 
@@ -46,6 +47,31 @@ PHP selbst kommt hier aus der Paketverwaltung der Distribution (`apt upgrade`, d
 Debian und Ubuntu übernehmen Sicherheitskorrekturen oft ohne neue Versionsnummer, deshalb im Changelog des Pakets nach der CVE-Nummer suchen.
 
 Frontend (Standalone): `git pull`, sonst nichts. Das WordPress-Plugin aktualisiert man über die neue ZIP ([Plugin-Anleitung](../../wordpress-plugin/INSTALL.md#aktualisieren)) bzw. bei Git-Installationen per `git pull` ([INSTALL-AUS-GIT.md](../../wordpress-plugin/INSTALL-AUS-GIT.md#aktualisieren)).
+
+### Datenbank-Migrationen
+
+Ab 3.3 bringt das Backend das Datenbankschema beim Start selbst auf den Stand des Codes. Neue Versionen liefern Schemaänderungen als nummerierte Dateien
+in `backend/migrations/` mit; angewendete stehen in der Tabelle `schema_migrations`. Beim Containerstart führt `migrate.php` die noch fehlenden aus,
+eine nach der anderen. Im Log steht je Datei `Applying migration 001_….sql`, zum Schluss `Migration complete`; ist nichts zu tun, `Schema is up to date`.
+
+**Erster Start nach dem Update auf 3.3:** Die Datenbank hat noch keine `schema_migrations`. Das Backend bringt sie mit den bisherigen Schritten auf den Stand
+von 3.3 (`Existing database without schema_migrations: upgrading to the baseline`), prüft, ob alle Tabellen und Spalten da sind, und trägt diesen Stand
+als `000 baseline 3.3` ein. Das gilt auch für ältere Installationen ab 2.x; die übrigen Schritte eines solchen Updates (Einstellungen, Frontends)
+stehen in den MIGRATION-Dokumenten der übersprungenen Versionen.
+
+**Fehlgeschlagene Migration:** Der Container startet nicht und startet immer wieder neu (`restart: unless-stopped`). `docker compose logs backend` zeigt
+`Migration failed: Migration <Datei> failed: <Meldung von MySQL>`. Die Datenbank ist dann teilweise migriert: MySQL kann Schemaänderungen nicht zurücknehmen,
+die Datei ist aber so geschrieben, dass sie beim nächsten Start von vorn laufen kann. Beheben Sie die Ursache (meist zu wenig Platz, fehlende Rechte des
+Datenbank-Benutzers) und starten Sie neu: `docker compose up -d backend`. Lässt sich die Ursache nicht beheben, spielen Sie die Sicherung von vor dem Update
+zurück und kehren zur vorherigen Version zurück.
+
+**`Existing database is not at the baseline … missing: …`:** Die Datenbank wurde als bestehende Installation erkannt, aber ihr fehlen Tabellen oder Spalten,
+die das Backend nicht selbst ergänzen kann (etwa nach einer unvollständigen Rücksicherung). Eingetragen wird nichts. Vergleichen Sie die genannten Teile
+mit `database/schema.sql` und ergänzen Sie sie, oder spielen Sie die Sicherung zurück; danach neu starten.
+
+**Abschalten:** Mit `AUTO_MIGRATE=false` in der Root-`.env` (danach `docker compose up -d backend`) läuft beim Start keine Migration; im Log steht
+`AUTO_MIGRATE=false: database migration skipped`. Dann nach jedem Update selbst ausführen: `docker compose exec backend php migrate.php`.
+Ohne Docker gibt es keinen automatischen Lauf; dort gehört `php migrate.php` zu jedem Update (siehe oben).
 
 ## Sicherung und Wiederherstellung
 
@@ -266,7 +292,7 @@ docker compose down           # Container stoppen und entfernen; Volumes (Daten!
 
 | Beobachtung | Ursache und Abhilfe |
 |---|---|
-| `Unknown column 'tenant_id'` | Die Migration ist nicht gelaufen: `php backend/migrate.php` (Docker: läuft bei jedem Start, `docker compose logs backend` prüfen) |
+| `Unknown column 'tenant_id'` oder eine andere fehlende Spalte/Tabelle | Die Migration ist nicht gelaufen: `php backend/migrate.php` (Docker: läuft bei jedem Start, außer mit `AUTO_MIGRATE=false`; `docker compose logs backend` prüfen, [Datenbank-Migrationen](#datenbank-migrationen)) |
 | `Class not found` (z. B. `Class "BaconQrCode\Writer" not found`) | Abhängigkeiten fehlen. Docker: `docker compose logs backend \| grep -i composer` zeigt, ob die Installation beim Start gescheitert ist (kein Internet); von Hand `docker compose exec backend composer install --no-dev --no-interaction --optimize-autoloader`, danach `docker compose restart backend` (leert OPcache). Ohne Docker: `composer install --no-dev --optimize-autoloader` im `backend/` und Apache bzw. PHP-FPM neu laden |
 | Auto-Expunge läuft nicht | `AUTO_EXPUNGE_DAYS` muss größer 0 sein, `cache/` beschreibbar (dort liegt je Schule `last_expunge_<Tenant-ID>.txt`); das Dashboard zeigt Status und nächsten Lauf |
 | Excel-Export zeigt die Spalte „Formular“ | Der Export war nicht auf ein Formular gefiltert (`?form=bs`); beim Export eines einzelnen Formulars entfällt die Spalte |

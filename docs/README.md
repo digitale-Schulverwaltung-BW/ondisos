@@ -80,6 +80,7 @@ Architektur, Tests, Pipeline, Planung.
 | [messages.md](entwicklung/messages.md) | Zentrale Message-Verwaltung (UI-Texte) |
 | [changelog.md](entwicklung/changelog.md) | Änderungshistorie |
 | [MULTI-TENANT-DESIGN.md](entwicklung/MULTI-TENANT-DESIGN.md) | Architekturentscheidungen zur Mandantenfähigkeit (englisch) |
+| [migrationen.md](entwicklung/migrationen.md) | Datenbank-Migrationen: Ablauf beim Start, Baseline 3.3, Konvention für neue Dateien (idempotent, MySQL 8) |
 | [docker-entwicklung.md](entwicklung/docker-entwicklung.md) | Docker-Entwicklungsstack: Start, Code ändern, Tests, Fehlersuche |
 | [../backend/UNITTESTS.md](../backend/UNITTESTS.md) | Tests ausführen und schreiben |
 | [../backend/src/UPLOADS.md](../backend/src/UPLOADS.md) | Upload-Verarbeitung im Code |

@@ -69,7 +69,9 @@ TWO_FACTOR_KEY=…                    # openssl rand -hex 32; Zwei-Faktor-Anmeld
 php migrate.php            # Pflicht, auch bei Neuinstallation: setzt das Secret von Tenant 1 auf API_SECRET_KEY
 ```
 
-`migrate.php` ist idempotent und läuft bei jedem Update erneut. Ohne diesen Schritt trägt Tenant 1 ein Platzhalter-Secret, und das Backend lehnt alle API-Anfragen ab.
+`migrate.php` läuft bei jedem Update erneut und wendet die Migrationen an, die die neue Version mitbringt (Tabelle `schema_migrations`,
+[Datenbank-Migrationen](betrieb.md#datenbank-migrationen)); ein zweiter Lauf ändert nichts. Ohne diesen Schritt trägt Tenant 1 ein Platzhalter-Secret,
+und das Backend lehnt alle API-Anfragen ab. Haben Sie Schritt 2 ausgelassen, legt `migrate.php` das Schema in der leeren Datenbank selbst aus `../database/schema.sql` an.
 
 Formulare legen Sie nach der Anmeldung im Backend an, mit einer Vorlage als Start: wie in der Docker-Anleitung unter
 [Erstes Formular anlegen](installation.md#6-erstes-formular-anlegen). Nur wer eine vorhandene `forms-config.php` samt `frontend/surveys/` übernimmt, spielt sie einmal ein:

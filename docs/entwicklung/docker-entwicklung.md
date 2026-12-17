@@ -15,7 +15,7 @@ cp frontend/config/forms-config-dist.php frontend/config/forms-config.php
 docker compose exec -T backend php seed-forms.php - < frontend/config/forms-config.php
 ```
 
-Das Schema `database/schema.sql` wird beim ersten Start der Datenbank importiert, die Migration (`migrate.php`) läuft bei **jedem** Start des Backends.
+Das Schema `database/schema.sql` wird beim ersten Start der Datenbank importiert, die Migration (`migrate.php`) läuft bei **jedem** Start des Backends und wendet ausstehende Dateien aus `backend/migrations/` an ([migrationen.md](migrationen.md)).
 Das Frontend bekommt `TENANT_SLUG=default` und das Secret von Tenant 1 automatisch aus der Compose-Datei.
 
 | Dienst | Adresse | Hinweis |

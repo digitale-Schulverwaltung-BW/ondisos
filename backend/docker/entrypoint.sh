@@ -183,14 +183,19 @@ if [ ! -f "vendor/autoload.php" ] || [ -z "$LOCK_HASH" ] || [ "$(cat "$LOCK_HASH
     fi
 fi
 
-# Run database migration (idempotent — safe to run on every start)
-# The v3 schema (tenants, form_configs, anmeldungen.tenant_id) is required in BOTH
-# single- and multi-tenant mode: all repositories read and write tenant_id. Upgrades
-# from v2.x therefore must migrate regardless of MULTI_TENANT_ENABLED.
+# Database migration on every start: versioned migrations from backend/migrations/ (table schema_migrations),
+# plus the tasks migrate.php runs each time (tenant 1 and its secret, expired signature handoffs).
+# The schema is required in BOTH single- and multi-tenant mode: all repositories read and write tenant_id.
+# A failed migration stops the start (set -e): the log names the file, the container restarts and tries again.
+# AUTO_MIGRATE=false skips it; then run "php migrate.php" yourself after every update.
 # Must run after composer install so vendor/autoload.php is available.
-echo "🏢 Running database migration..."
-php /var/www/html/migrate.php
-echo "✅ Migration complete!"
+if [ "${AUTO_MIGRATE:-true}" = "false" ]; then
+    echo "⚠️  AUTO_MIGRATE=false: database migration skipped. After an update run: docker compose exec backend php migrate.php"
+else
+    echo "🏢 Running database migration..."
+    php /var/www/html/migrate.php
+    echo "✅ Migration complete!"
+fi
 
 # Create required directories
 echo "📁 Creating required directories..."

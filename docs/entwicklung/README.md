@@ -27,13 +27,14 @@ backend/                       Admin-Oberfläche und API (Namespace App\*)
   inc/                         bootstrap, auth, csrf, header/footer, Editor-Helfer
   templates/pdf/               PDF-Vorlagen (mPDF)
   migrate.php · seed-forms.php · import-surveys.php · copy-forms.php     idempotente CLI-Skripte
+  migrations/                  versionierte Schema-Migrationen NNN_*.sql (migrate.php, Tabelle schema_migrations)
   tests/Unit · tests/Integration · tests/js
 frontend/                      öffentliches Frontend (Namespace Frontend\*)
   public/                      index, save, ical, csrf_token, pdf/download (Proxy), js/, api/messages.json.php
   src/Config (FormConfigLoader, FormBundleCache, SurveySource) · Services (BackendApiClient, AnmeldungService, EmailService) · Utils
   surveys/ · config/           Survey-Dateien (Fallback) · Vorlagen (forms-config-dist.php = Seed-Quelle) und Messages
 wordpress-plugin/              Plugin: Shortcode [ondisos form="…"], AJAX, PDF-Proxy, Einstellungen, ZIP-Build
-database/                      schema.sql (Neuinstallation), migrations/
+database/                      schema.sql (Neuinstallation: vollständiger Stand samt schema_migrations)
 docs/                          Dokumentation nach Rollen (Index: docs/README.md)
 ```
 
@@ -69,7 +70,7 @@ node backend/tools/survey-builder-harness/realpage.mjs  # echte Seite im Docker-
 docker compose --profile dev up -d
 docker compose exec -T backend php seed-forms.php - < frontend/config/forms-config.php
 
-php backend/migrate.php                       # Schema auf den aktuellen Stand (idempotent; Docker: bei jedem Start)
+php backend/migrate.php                       # ausstehende Migrationen anwenden (Docker: bei jedem Start, AUTO_MIGRATE=false schaltet ab)
 make plugin-zip                               # WordPress-Plugin als ZIP nach dist/
 ```
 

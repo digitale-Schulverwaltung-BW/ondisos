@@ -11,7 +11,7 @@ cd backend && composer test:filter MyServiceTest    # eine Klasse
 node --test "backend/tests/js/*.test.mjs"           # Survey-Editor (Node 22+, keine Pakete)
 node backend/tools/survey-builder-harness/check.mjs # Browserprüfung des grafischen Editors (Playwright)
 docker compose --profile dev up -d                  # Backend :9080, Frontend :8081, phpMyAdmin :8082
-php backend/migrate.php                             # Schema aktualisieren (idempotent)
+php backend/migrate.php                             # ausstehende Migrationen anwenden (Docker: beim Start)
 make plugin-zip                                     # WordPress-Plugin nach dist/
 ```
 
@@ -30,6 +30,7 @@ Tests im Container: [docker-entwicklung.md](docs/entwicklung/docker-entwicklung.
 - UI-Texte und Fehlermeldungen nie im Code, sondern `M::get('…')` ([messages.md](docs/entwicklung/messages.md)).
 - Neue Logik bekommt Unit-Tests unter `Tests\Unit\*` (eine Sache pro Test).
 - Grafischer Survey-Editor: Der JSON-Text ist die einzige Wahrheit; Änderungen treffen nur die bearbeitete Stelle. Der Editor trägt keinen SurveyJS-Namen, der SurveyJS Creator (proprietär) kommt nicht ins Projekt.
+- Schemaänderung: neue Datei `backend/migrations/NNN_*.sql` (idempotent, MySQL 8 committet DDL implizit) und dieselbe Änderung samt Versionseintrag in `database/schema.sql` ([migrationen.md](docs/entwicklung/migrationen.md)).
 - Nach SurveyJS-Updates `backend/tools/sync-preview-assets.sh` ausführen (Vorschau hat eigene Kopien).
 - Git: nur explizit stagen (`git add <Datei>`), nie `git add -A`: Fremddateien liegen untracked im Arbeitsverzeichnis.
 

@@ -71,7 +71,7 @@ docker compose logs -f backend          # Strg+C beendet die Anzeige
 ```
 
 Das Produktions-Overlay (`docker-compose.prod.yml`) setzt `APP_ENV=production`, `AUTH_ENABLED=true`, Ressourcen-Limits, einen Healthcheck und startet
-bei jedem Neustart des Servers automatisch (`restart: unless-stopped`). Beim Start läuft die Datenbank-Migration; im Log erscheint **`Migration complete`**.
+bei jedem Neustart des Servers automatisch (`restart: unless-stopped`). Beim Start läuft die Datenbank-Migration ([Datenbank-Migrationen](betrieb.md#datenbank-migrationen)); im Log erscheint **`Migration complete`**.
 Ein Frontend-Container wird in Produktion nicht gestartet.
 
 **Erreichbarkeit:** Die Ports 9080 (Oberfläche und API) und 9081 (nur API) sind im Produktions-Overlay nur auf dem Server selbst (`127.0.0.1`) veröffentlicht. Das passt, wenn ein Reverse-Proxy mit TLS auf demselben Server davor steht.

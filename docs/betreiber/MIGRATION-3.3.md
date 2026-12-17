@@ -44,6 +44,24 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9081/login.php   # 403
 
 Antwortet Port 9081 mit `curl: (52) Empty reply from server`, ist der Port veröffentlicht, das Image aber noch das alte: neu bauen wie oben. Port 9080 arbeitet in diesem Fall normal weiter.
 
+### Datenbank: Migrationen mit Versionsstand
+
+Ab 3.3 merkt sich das Backend in der Tabelle `schema_migrations`, welche Schemaänderungen angewendet sind, und wendet beim Start nur noch fehlende an
+([Datenbank-Migrationen](betrieb.md#datenbank-migrationen)). Beim ersten Start nach dem Update erscheint im Log einmalig:
+
+```text
+Existing database without schema_migrations: upgrading to the baseline (baseline 3.3)
+…
+Recorded baseline 000
+Schema is up to date
+…
+Migration complete.
+```
+
+Danach steht in `schema_migrations` die Zeile `000 baseline 3.3`. Endet der Start stattdessen mit `Migration failed: Existing database is not at the baseline`,
+fehlen der Datenbank die genannten Tabellen oder Spalten; Abhilfe unter [Datenbank-Migrationen](betrieb.md#datenbank-migrationen).
+Neu ist der Schalter `AUTO_MIGRATE` (Root-`.env`, Standard `true`); lassen Sie ihn weg, ändert sich am Start nichts.
+
 ### Ohne Docker
 
 Hier ändert sich nichts, solange Sie keinen zweiten VirtualHost anlegen. Das Update läuft wie bisher ([betrieb.md](betrieb.md#ohne-docker)); den API-Port richten Sie bei Bedarf
@@ -101,5 +119,6 @@ Die [Installationsanleitung](installation.md) richtet beide Ports ein; das [Betr
 
 ## Zurückrollen
 
-3.3.0 ändert das Datenbankschema bisher nicht. Zurück auf 3.2.x: `git checkout <vorherige-version>` und `docker compose up -d --build backend` ([betrieb.md](betrieb.md#docker)).
+3.3.0 ändert das Datenbankschema bisher nicht; es kommt nur die Tabelle `schema_migrations` hinzu, die 3.2 nicht beachtet. Zurück auf 3.2.x: `git checkout <vorherige-version>`
+und `docker compose up -d --build backend` ([betrieb.md](betrieb.md#docker)). Beim erneuten Update auf 3.3 findet das Backend die Tabelle vor und überspringt den Schritt zur Baseline.
 Haben Sie Frontends bereits auf Port 9081 umgestellt, setzen Sie vorher `BACKEND_API_URL` und die Firewall-Regeln wieder auf Port 9080; 3.2 kennt den API-Port nicht.

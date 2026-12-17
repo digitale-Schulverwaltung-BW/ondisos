@@ -1,6 +1,7 @@
 -- Ondisos Database Schema
 -- School Registration System
--- Keep this file in sync with migrate.php (full current state, no ALTER TABLE)
+-- Full current state for a new installation (no ALTER TABLE). Every migration in backend/migrations/ changes this
+-- file as well and adds its version to schema_migrations at the end (docs/entwicklung/migrationen.md).
 
 -- Create database (optional, can be done manually)
 -- CREATE DATABASE IF NOT EXISTS anmeldung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -10,12 +11,13 @@
 CREATE TABLE IF NOT EXISTS tenants (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     name          VARCHAR(255)  NOT NULL,
-    slug          VARCHAR(100)  NULL,
+    slug          VARCHAR(100)  NOT NULL,
     origin        VARCHAR(255)  NULL,
     admin_allowed_networks TEXT NULL,
     api_secret    VARCHAR(255)  NOT NULL,
     active        TINYINT(1)    DEFAULT 1,
-    created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP
+    created_at    DATETIME      DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_tenants_slug UNIQUE (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tenant admins
@@ -114,7 +116,11 @@ CREATE TABLE IF NOT EXISTS anmeldungen (
     INDEX idx_tenant_formular   (tenant_id, formular),
     INDEX idx_tenant_status     (tenant_id, status),
     FOREIGN KEY fk_anmeldung_tenant (tenant_id)
-        REFERENCES tenants(id) ON DELETE CASCADE
+        REFERENCES tenants(id) ON DELETE CASCADE,
+    -- Second key, as on every installation so far: "FOREIGN KEY fk_anmeldung_tenant" above names only the index, so
+    -- migrate.php always added this constraint as well. Without ON DELETE it blocks deleting a tenant that still
+    -- has registrations.
+    CONSTRAINT fk_anmeldung_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Seed: default tenant (id=1) so existing data and FK constraint are satisfied.
@@ -167,3 +173,14 @@ CREATE TABLE IF NOT EXISTS signature_handoffs (
     FOREIGN KEY fk_signature_handoff_tenant (tenant_id)
         REFERENCES tenants(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Applied migrations (backend/migrations/, run by backend/migrate.php). A database created from this file is at
+-- the state of every version listed here: 000 is the baseline (schema of 3.3), new migrations add their row.
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version    VARCHAR(20)  NOT NULL PRIMARY KEY,
+    filename   VARCHAR(255) NOT NULL,
+    applied_at DATETIME     DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO schema_migrations (version, filename) VALUES
+    ('000', 'baseline 3.3');

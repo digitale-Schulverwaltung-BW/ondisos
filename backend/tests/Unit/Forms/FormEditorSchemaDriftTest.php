@@ -6,8 +6,8 @@ namespace Tests\Unit\Forms;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The form-editor tables are defined in three places (schema.sql for new installs, the migration file,
- * migrate.php for upgrades). This keeps them from drifting apart.
+ * The form-editor tables are defined twice (schema.sql for new installs, LegacySchemaUpgrade for databases from before
+ * versioned migrations). This keeps them from drifting apart.
  */
 class FormEditorSchemaDriftTest extends TestCase
 {
@@ -24,14 +24,12 @@ class FormEditorSchemaDriftTest extends TestCase
         return $out;
     }
 
-    public function testThreeDefinitionsAreIdentical(): void
+    public function testBothDefinitionsAreIdentical(): void
     {
         $root = __DIR__ . '/../../../..';
-        $schema    = $this->definitions((string)file_get_contents($root . '/database/schema.sql'));
-        $migration = $this->definitions((string)file_get_contents($root . '/database/migrations/add_form_editor_tables.sql'));
-        $migrate   = $this->definitions((string)file_get_contents($root . '/backend/migrate.php'));
+        $schema  = $this->definitions((string)file_get_contents($root . '/database/schema.sql'));
+        $legacy  = $this->definitions((string)file_get_contents($root . '/backend/src/Database/LegacySchemaUpgrade.php'));
 
-        $this->assertSame($schema, $migration, 'schema.sql vs migrations/add_form_editor_tables.sql');
-        $this->assertSame($schema, $migrate, 'schema.sql vs backend/migrate.php');
+        $this->assertSame($schema, $legacy, 'schema.sql vs backend/src/Database/LegacySchemaUpgrade.php');
     }
 }

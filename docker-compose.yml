@@ -46,6 +46,7 @@ services:
       - UPLOAD_MAX_SIZE=10485760
       - UPLOAD_ALLOWED_TYPES=pdf,jpg,jpeg,png,gif,doc,docx
       - VIRUS_SCAN_ENABLED=${VIRUS_SCAN_ENABLED:-false}
+      - AUTO_MIGRATE=${AUTO_MIGRATE:-true}  # false: no migration at start, run php migrate.php by hand
     depends_on:
       mysql:
         condition: service_healthy

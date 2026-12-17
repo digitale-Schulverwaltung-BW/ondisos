@@ -50,11 +50,11 @@ projekt/
 │   └── img/                      # Abbildungen und Bildschirmfotos
 │
 ├── database/
-│   ├── schema.sql                # Neuinstallation (Tenant 1 mit Platzhalter-Secret!)
-│   └── migrations/               # einzelne SQL-Migrationen (add_pdf_config_column.sql, add_form_editor_tables.sql)
+│   └── schema.sql                # Neuinstallation: vollständiger Stand samt schema_migrations (Tenant 1 mit Platzhalter-Secret!)
 │
 └── backend/                       # Intranet-Admin
-    ├── migrate.php               # Schema auf den aktuellen Stand bringen (idempotent; Docker: bei jedem Start)
+    ├── migrate.php               # ausstehende Migrationen anwenden, Tenant 1 pflegen (Docker: bei jedem Start; migrationen.md)
+    ├── migrations/               # versionierte Schema-Migrationen NNN_beschreibung.sql (ab 3.3; Stand davor: Baseline 000)
     ├── seed-forms.php            # forms-config.php → Tabelle form_configs; `[--tenant=<slug>] [<datei>|-]` (Pfad bzw. STDIN), validiert jeden Eintrag
     ├── copy-forms.php            # Formulare von Tenant zu Tenant kopieren (3.1): `--from --to [--forms] [--overwrite] [--dry-run]`
     ├── import-surveys.php        # Survey-/Theme-Dateien → Datenbank (3.1): `[--tenant=<slug>] [--overwrite] [--dry-run] <verzeichnis>`
@@ -245,7 +245,7 @@ Nur wenn die Formular-Konfiguration `signature_handoff: true` enthält; Plan und
 
 ## Datenbank-Schema
 
-Maßgeblich ist `database/schema.sql` (Neuinstallation) bzw. `backend/migrate.php` (Upgrade). Hier die Kernstruktur:
+Maßgeblich ist `database/schema.sql` (Neuinstallation, vollständiger Stand); Änderungen kommen als Dateien in `backend/migrations/` ([migrationen.md](migrationen.md)). Hier die Kernstruktur:
 
 ```sql
 CREATE TABLE tenants (

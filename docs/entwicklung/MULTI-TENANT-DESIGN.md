@@ -15,8 +15,8 @@ multi-tenant backend. **Scenario B (dropped, kept as an option):** a managed mul
 
 The tenant schema is **always created**, even in single-tenant mode; a default tenant (id 1, slug `default`) is seeded. This gives a
 consistent data model everywhere, a zero-friction path from single- to multi-tenant (flip `MULTI_TENANT_ENABLED`), and no conditional
-schema logic — every query includes `tenant_id`. Authoritative schema: `database/schema.sql` (fresh install) and `backend/migrate.php`
-(upgrade, idempotent).
+schema logic — every query includes `tenant_id`. Authoritative schema: `database/schema.sql` (fresh install); changes are versioned files in `backend/migrations/`
+([migrationen.md](migrationen.md)).
 
 ```sql
 CREATE TABLE tenants (
